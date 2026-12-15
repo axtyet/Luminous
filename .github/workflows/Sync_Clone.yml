@@ -128,25 +128,6 @@ jobs:
         cp -r qaz_Tmp/* Luminous-repo/NobyDa
         rm -rf qaz_Tmp
 
-      # Fork Guding88 重写规则
-    - name: Fork Guding88 Rewrite
-      run: |
-        mkdir -p Luminous-repo/Guding88/Script
-        git clone https://github.com/Guding88/Script.git qas_Tmp
-        cp -r qas_Tmp/* Luminous-repo/Guding88/Script
-        rm -rf qas_Tmp
-      # 修改脚本链接
-    - name: Edit Guding88/Script
-      run: |
-        cd Luminous-repo/Guding88/Script
-        for file in *.js; do
-            if [ "$file" ] ; then
-              # 修改脚本链接
-              sed -i 's/raw\.githubusercontent\.com\/Guding88\/Script\/main/raw.githubusercontent\.com\/axtyet\/Luminous\/main\/Guding88\/Script/g' "$file"
-            else
-              echo "$file not found."
-            fi
-          done
           
       # Fork fmz200 脚本&去广告规则
     - name: Fork fmz200 Script&Noads
@@ -387,13 +368,6 @@ jobs:
         cp -r ecd_Tmp/* Luminous-repo/Maasea
         rm -rf ecd_Tmp  
  
-      # fork Keywos rule
-    - name: Fork Keywos rule
-      run: |
-        mkdir -p Luminous-repo/Keywos
-        git clone -b main https://github.com/Keywos/rule.git  ced_Tmp
-        cp -r ced_Tmp/* Luminous-repo/Keywos
-        rm -rf ced_Tmp  
 
       # fork DualSubs YouTube字幕
     - name: Fork DualSubs YouTube
