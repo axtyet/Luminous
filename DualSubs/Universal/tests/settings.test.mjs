@@ -118,7 +118,7 @@ test("every platform intercepts storage and configuration while leaving online p
 				.filter(
 					line =>
 						line.includes("dualsubs\\.github\\.io") &&
-						(line.includes("data-type=file") || line.includes("response.body.mock_file") || line.includes("url echo-response") || line.includes("url script-echo-response") || line.includes("pattern=") || line.includes("http-request") || line.trim().startsWith("- ^") || line.trim().startsWith("- match:")),
+						(line.includes("data-type=file") || line.includes("response.body.mock_file") || line.includes("url echo-response") || line.includes("url script-analyze-echo-response") || line.includes("pattern=") || line.includes("http-request") || line.trim().startsWith("- ^") || line.trim().startsWith("- match:")),
 				)
 				.map(line => {
 					const source = line.startsWith("response if") ? line.match(/~= \/(.+)\/[a-z]* then/)[1] : line.includes("pattern=") ? line.match(/pattern=([^,]+)/)[1] : line.match(/(\^https[^ ]+)/)[1];
@@ -132,7 +132,7 @@ test("every platform intercepts storage and configuration while leaving online p
 				const matches = patterns.filter(({ regex }) => regex.test(`https://dualsubs.github.io${path}?v=1`));
 				assert.equal(matches.length, 1, `${platform}${channel}: ${path}`);
 				if (platform === "stash" && path.startsWith("/api/")) assert.match(matches[0].line, /get\|set\|delete/);
-				else assert.ok(matches[0].line.includes(`/download/v1.3.1/${artifact}`), `${platform}${channel}: ${artifact}`);
+				else assert.ok(matches[0].line.includes(`/latest/download/${artifact}`), `${platform}${channel}: ${artifact}`);
 			}
 			const { apps } = JSON.parse(await readFile(`template/boxjs.panels${channel}.json`, "utf8"));
 			for (const app of apps) {

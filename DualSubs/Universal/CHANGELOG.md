@@ -1,2 +1,3 @@
-### 🐞 Bug Fixes
-  * 修复 Prime Video 部分 CDN 域名（如 `mid-pop-vod-hls.main.amazon.pv-cdn.net`）下的播放列表匹配失败，导致字幕增强无法生效的问题。
+### 🛠️ Bug Fixes
+  * 修复 Quantumult X 偏好面板存储 API 未等待 POST 请求体，导致官网偏好面板无法正常读取或保存设置的问题。
+  * 偏好面板 API 脚本改为跟随最新发布版，避免固定在旧版本。
