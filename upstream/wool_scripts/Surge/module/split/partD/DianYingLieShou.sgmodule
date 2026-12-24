@@ -1,0 +1,19 @@
+#!name=电影猎手
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!category=奶思的模块
+#!homepage=https://github.com/fmz200/wool_scripts
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Surge/module/split/partD/DianYingLieShou.sgmodule
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/DianYingLieShou.png
+#############################################
+
+
+#!arguments=dyls_enable:true
+
+[Script]
+电影猎手去广告 = type=http-response, pattern=^https:\/\/app-v1\.ecoliving168\.com\/api\/v1\/movie\/index_recommend\?, script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/dianyinglieshou.js, requires-body=true, timeout=60
+
+[MITM]
+hostname = %APPEND% app-v1.ecoliving168.com

@@ -1,0 +1,24 @@
+#!name=马达出行
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/MaDaChuXing.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partM/MaDaChuXing.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 开屏广告
+request if ${url} ~= /^https:\/\/mada-travel\.17u\.cn\/mdapi\/config\/ads/i then reject_dict(200)
+# 我的会员中心
+request if ${url} ~= /^https:\/\/mada-travel\.17u\.cn\/mdapi\/config\/mine/i then reject_dict(200)
+# 首页下方推广
+request if ${url} ~= /^https:\/\/mada-travel\.17u\.cn\/mdapi\/config\/tabAct/i then reject_dict(200)
+# 屏蔽更新
+request if ${url} ~= /^http:\/\/ebk\.17u\.cn\/tctrafficappversionadmin\/api\/getLatestVersionApp/i then reject_dict(200)
+
+
+[MITM]
+hostname = mada-travel.17u.cn, ebk.17u.cn

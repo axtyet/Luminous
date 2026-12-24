@@ -1,0 +1,18 @@
+#!name= iRingo for Apple Weather
+#!desc=(V3) 1.解锁全部天气数据类型 2.替换空气质量数据:WAQI 3.添加下一小时降水:气象在线 4.替换空气质量地图数据:WAQI
+#!openUrl=http://boxjs.com/#/app/iRingo.Weather
+#!author=VirgilClyne
+#!homepage=https://github.com/VirgilClyne
+#!manual=https://github.com/VirgilClyne/iRingo/wiki/🌤天气
+#!icon=https://is4-ssl.mzstatic.com/image/thumb/Purple125/v4/c8/76/87/c8768792-b7ab-7de4-9c70-1888096b7ae9/AppIcon-0-0-1x_U007emarketing-0-0-0-10-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/108x0w.webp
+
+[Header Rewrite]
+http-request ^https?:\/\/weather-data\.apple\.com\/(v1|v2)\/weather\/.* header-del If-None-Match
+
+[Script]
+Apple Weather Availability = type=http-response, pattern=^https?:\/\/weather-data\.apple\.com\/(v1|v2)\/availability\/.*, requires-body=1, script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/VirgilClyne/Archive/js/Weather.Availability.js, argument=
+Apple Weather = type=http-response, pattern=^https?:\/\/weather-data\.apple\.com\/(v1|v2)\/weather\/.*, requires-body=1, timeout=20, script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/VirgilClyne/Archive/js/Weather.js, argument=
+Apple Weather Map = type=http-request, pattern=^https?:\/\/weather-map\.apple\.com\/(v1|v2)\/mapOverlay\/.*(\?.*country=CN.*), requires-body=0, script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/VirgilClyne/Archive/js/Weather.Map.js, argument=
+
+[MITM]
+hostname = %APPEND% weather-data.apple.com, weather-map.apple.com

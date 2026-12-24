@@ -1,0 +1,57 @@
+name:  Enable Apple TV app
+desc: (V1) 解锁TV app全功能：使用🇺🇸US「体育节目」和「儿童」页面，优先简体中文(zh-Hans)。
+
+http:
+  mitm:
+    - "uts-api.itunes.apple.com"
+  script:
+    - match: https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/configurations\?.*
+      name: Apple_TV
+      type: response
+      require-body: true
+      timeout: 10
+    - match: ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/canvases\/Roots\/(watchNow|tahoma_watchnow|movies|tv|sports|kids)\?.*
+      name: Apple_TV
+      type: request
+      require-body: false
+      timeout: 10
+    - match: ^https?:\/\/uts-api\.itunes\.apple\.com(\/uts\/)(v1|v2|v3)\/shelves\/uts.col.UpNext.*
+      name: Apple_TV
+      type: request
+      require-body: false
+      timeout: 10
+    - match: ^https?:\/\/uts-api\.itunes\.apple\.com(\/uts\/)(v1|v2|v3)\/brands\?.*
+      name: Apple_TV
+      type: request
+      require-body: false
+      timeout: 10
+    - match: ^https?:\/\/uts-api\.itunes\.apple\.com(\/uts\/)(v1|v2|v3)\/playables.*
+      name: Apple_TV
+      type: request
+      require-body: false
+      timeout: 10
+    - match: ^https?:\/\/uts-api\.itunes\.apple\.com(\/uts\/)(v1|v2|v3)\/favorites\?.*
+      name: Apple_TV
+      type: request
+      require-body: false
+      timeout: 10
+    - match: ^https?:\/\/uts-api\.itunes\.apple\.com(\/uts\/)(v1|v2|v3)\/watchlist.*
+      name: Apple_TV
+      type: request
+      require-body: false
+      timeout: 10
+    - match: ^https?:\/\/uts-api\.itunes\.apple\.com\/uts\/(v1|v2|v3)\/favorites\/(add|remove).*
+      name: Apple_TV
+      type: request
+      require-body: true
+      timeout: 10
+    - match: ^https?:\/\/uts-api\.itunes\.apple\.com(\/uts\/)(v1|v2|v3)\/view\/product\/.*
+      name: Apple_TV
+      type: request
+      require-body: false
+      timeout: 10
+
+script-providers:
+  Apple_TV:
+    url: https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/VirgilClyne/archive/js/Apple_TV.js
+    interval: 86400

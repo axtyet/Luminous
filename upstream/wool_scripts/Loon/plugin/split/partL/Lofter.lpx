@@ -1,0 +1,20 @@
+#!name=lofter
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/Lofter.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partL/Lofter.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 开屏广告 感谢@林夕分享
+request if ${url} ~= /^https?:\/\/ad\.lofter.com\/v1\.1\/yitou\/madr/i then reject(200)
+request if ${url} ~= /^https?:\/\/images\.pinduoduo\.com\/marketing\_api/i then reject(200)
+request if ${url} ~= /^https?:\/\/lofter\.lf127\.net\/ad\-material/i then reject(200)
+
+
+[MITM]
+hostname = ad.lofter.com, images.pinduoduo.com, lofter.lf127.net

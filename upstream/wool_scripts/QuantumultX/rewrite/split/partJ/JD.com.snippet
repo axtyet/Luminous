@@ -1,0 +1,34 @@
+#!name=京东
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/JD.com.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/QuantumultX/rewrite/split/partJ/JD.com.snippet
+#!tg-group=https://t.me/QuantumultXCommunity
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+host-suffix, jzt.jd.com, reject
+host-suffix, img-x.jd.com, reject
+host-suffix, du.jd.com, reject
+host-suffix, c-nfa.jd.com, reject
+host-suffix, cm.jd.com, reject
+host-suffix, jddebug.com, reject
+host-suffix, policy.jd.com, reject
+host-suffix, kepler.jd.com, reject
+host-suffix, bdsp.x.jd.com, reject
+host-suffix, keplerapi.jd.com, reject
+host-suffix, mapi.m.jd.com, reject
+host-suffix, ad.3.cn, reject
+host-suffix, jd.c-ptsp.com.cn, reject
+# 屏蔽DNS
+host, dns.jd.com, reject
+IP-CIDR, 101.124.19.122/32, reject
+IP6-CIDR, 2402:db40:5100:1011::5/128, reject
+
+^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome) url script-response-body https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/jingdong/jingdong.js
+# 禁京东直播小窗
+^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=getWidgetV1052 url reject
+
+hostname = api.m.jd.com, dns.jd.com

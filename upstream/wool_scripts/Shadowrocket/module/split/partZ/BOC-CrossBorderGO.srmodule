@@ -1,0 +1,18 @@
+#!name=中银跨境GO
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!category=奶思的模块
+#!homepage=https://github.com/fmz200/wool_scripts
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Shadowrocket/module/split/partZ/BOC-CrossBorderGO.srmodule
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/BOC-CrossBorderGO.png
+#############################################
+
+
+[Map Local]
+# 开屏广告 首页弹窗 如开启可自行添加主机名
+^https?:\/\/openapi\.boc\.cn\/unlogin\/app\/cbsp\/query_ad_list data-type=text data=" "
+
+[MITM]
+hostname = %APPEND% openapi.boc.cn

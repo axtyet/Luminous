@@ -1,0 +1,24 @@
+#!name=波点音乐
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/BoDianMusic.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partB/BoDianMusic.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 开屏广告 感谢【林夕】分享
+request if ${url} ~= /^https?:\/\/bd-api\.kuwo\.cn\/api\/service\/finds\/module\?moduleId/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/bd-api\.kuwo\.cn\/api\/service\/banner\/myPage\?uid/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/bd-api\.kuwo\.cn\/api\/play\/listening\/entrance\/music\?musicId/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/h5app\.kuwo\.cn\/m\/kwtemplatePage\/index\.html\?id=1157&app=bodianhdzx/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/h5app\.kuwo\.cn\/m\/bdvipact2205\/index\.html\?fromsrc=huodong/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/bodianimgcdn\.kuwo\.cn\/images\/0e83c1821cd2681de08e20bec73d1e75/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/bodianimgcdn\.kuwo\.cn\/images\/198c0b313fe9e53b03240c7b30b4acc9/i then reject_dict(200)
+
+
+[MITM]
+hostname = bd-api.kuwo.cn, h5app.kuwo.cn, bodianimgcdn.kuwo.cn

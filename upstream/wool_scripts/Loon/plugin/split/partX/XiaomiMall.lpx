@@ -1,0 +1,19 @@
+#!name=小米商城
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/XiaomiMall.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partX/XiaomiMall.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Argument]
+xnmiuhig_enable = switch,true,false,tag=小米商城-脚本开关
+
+[Script]
+response if ${url} ~= /^https?:\/\/api\.m\.mi\.com\/v1\/app\/start/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/myBlockAds.js") with enable=${xnmiuhig_enable}, tag="小米商城", timeout=60, requires_body=true
+
+[MITM]
+hostname = api.m.mi.com

@@ -1,0 +1,21 @@
+#!name=天猫养车
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/TmallAutoCare.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partT/TmallAutoCare.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 中间横幅广告
+request if ${url} ~= /^https?:\/\/api\.ncarzone\.com\/superapi\/canary\/appHomeFacade\/getNewUserPlateActivity/i then reject(200)
+request if ${url} ~= /^https?:\/\/api\.ncarzone\.com\/superapi\/canary\/bannerFacade\/app\/list/i then reject(200)
+# 右下角悬浮广告
+request if ${url} ~= /^https?:\/\/api\.ncarzone\.com\/superapi\/canary\/popupDialogFacade\/popupDialogList/i then reject(200)
+
+
+[MITM]
+hostname = api.ncarzone.com

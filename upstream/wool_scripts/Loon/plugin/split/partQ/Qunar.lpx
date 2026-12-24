@@ -1,0 +1,20 @@
+#!name=去哪儿
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/Qunar.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partQ/Qunar.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/qde\.qunar\.com\/preload/i then reject(200)
+# 开屏广告
+request if ${url} ~= /^https?:\/\/homefront\.qunar\.com\/front\/splash\/ad/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/client\.qunar\.com\/pitcher-proxy\?qrt=p_splashAd/i then reject(404)
+
+
+[MITM]
+hostname = qde.qunar.com, homefront.qunar.com, client.qunar.com

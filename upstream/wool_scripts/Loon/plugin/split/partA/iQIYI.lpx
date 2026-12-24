@@ -1,0 +1,104 @@
+#!name=爱奇艺
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/iqiyi.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partA/iQIYI.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Argument]
+aiqiyi_enable = switch,true,false,tag=爱奇艺-脚本开关
+
+[Rule]
+DOMAIN, api.iqiyi.com, REJECT
+DOMAIN, cr-status.iqiyi.com, REJECT
+DOMAIN, f74f7f7765f8a2f6.ngaa.net.cn, REJECT
+DOMAIN, ef-dongfeng.tanx.com, REJECT
+DOMAIN, iqiyim.adtrack.enlightent.cn, REJECT
+DOMAIN, dig.bdurl.net, REJECT
+DOMAIN, t7z.cupid.iqiyi.com, REJECT
+DOMAIN, t7z.cupid.ptqy.gitv.tv, REJECT
+DOMAIN-SUFFIX,cupid.iqiyi.com, REJECT
+DOMAIN-SUFFIX,t7z.cupid.iqiyi.com, REJECT
+DOMAIN-SUFFIX,static-s.iqiyi.com, REJECT
+DOMAIN-SUFFIX,a.ckm.iqiyi.com, REJECT
+DOMAIN-SUFFIX,ad.m.iqiyi.com, REJECT
+DOMAIN-SUFFIX,afp.iqiyi.com, REJECT
+DOMAIN-SUFFIX,api.cupid.iqiyi.com, REJECT
+DOMAIN-SUFFIX,api.cupid.qiyi.com, REJECT
+DOMAIN-SUFFIX,c.uaa.iqiyi.com, REJECT
+DOMAIN-SUFFIX,cloudpush.iqiyi.com, REJECT
+DOMAIN-SUFFIX,cm.passport.iqiyi.com, REJECT
+DOMAIN-SUFFIX,count.game.pps.tv, REJECT
+DOMAIN-SUFFIX,cupid.iqiyi.com, REJECT
+DOMAIN-SUFFIX,emoticon.sns.iqiyi.com, REJECT
+DOMAIN-SUFFIX,gamecenter.iqiyi.com, REJECT
+DOMAIN-SUFFIX,mbdlog.iqiyi.com, REJECT
+DOMAIN-SUFFIX,msg.iqiyi.com, REJECT
+DOMAIN-SUFFIX,msg.video.qiyi.com, REJECT
+DOMAIN-SUFFIX,msg2.video.qiyi.com, REJECT
+DOMAIN-SUFFIX,static.g.iqiyi.com, REJECT
+DOMAIN-SUFFIX,static.g.ppstream.com, REJECT
+DOMAIN-SUFFIX,store.iqiyi.com, REJECT
+DOMAIN-SUFFIX,tracker.sns.iqiyi.com, REJECT
+DOMAIN-SUFFIX,yuedu.iqiyi.com, REJECT
+DOMAIN-SUFFIX,msga.cupid.iqiyi.com, REJECT
+DOMAIN-SUFFIX,nl.notice.iqiyi.com, REJECT
+DOMAIN-SUFFIX,nl.rcd.iqiyi.com, REJECT
+DOMAIN-SUFFIX,notice.iqiyi.com, REJECT
+DOMAIN-SUFFIX,noxagile.duapp.com, REJECT
+DOMAIN-SUFFIX,paopao.iqiyi.com, REJECT
+DOMAIN-SUFFIX,policy.video.iqiyi.com, REJECT
+DOMAIN-SUFFIX,ifacelog.iqiyi.com, REJECT
+IP-CIDR, 203.107.63.154/32, REJECT, no-resolve
+IP-CIDR, 101.227.97.240/32, REJECT, no-resolve
+IP-CIDR, 101.227.200.11/32, REJECT, no-resolve
+IP-CIDR, 101.227.200.28/32, REJECT, no-resolve
+IP-CIDR, 124.192.153.42/32, REJECT, no-resolve
+
+
+
+[Rewrite]
+# 播放页开通会员提示
+request if ${url} ~= /^https?:\/\/act\.vip\.iqiyi\.com\/interact\/api\/v2\/show\?/i then reject_dict(200)
+# 播放页多余动效
+request if ${url} ~= /^https?:\/\/iface2\.iqiyi\.com\/ivos\/interact\/video\/data\?/i then reject_dict(200)
+# 播放页升级白金会员按钮
+request if ${url} ~= /^https?:\/\/iface2\.iqiyi\.com\/video\/3\.0\/v_interface_proxy\?/i then reject_dict(200)
+# 青少年弹窗
+request if ${url} ~= /^https?:\/\/iface2\.iqiyi\.com\/views_pop\/3\.0\/pop_control\?/i then reject_dict(200)
+
+
+[Script]
+# 首页信息流广告
+response if ${url} ~= /^https?:\/\/[\d\.]+\/3f1\/cards\.iqiyi\.com\/(views_home\/3\.0\/qy_home|waterfall\/3\.0\/feed)\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺首页信息流广告", timeout=60, requires_body=true
+response if ${url} ~= /^https?:\/\/access\.if\.iqiyi\.com\/3f1\/cards\.iqiyi\.com\/(views_category\/3\.0\/category_home|views_home\/3\.0\/qy_home|waterfall\/3\.0\/feed)\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺首页信息流广告", timeout=60, requires_body=true
+response if ${url} ~= /^https?:\/\/cards\.iqiyi\.com\/views_category\/3\.0\/(category_home|categorylib_content|film_hybrid)\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺首页信息流广告", timeout=60, requires_body=true
+response if ${url} ~= /^https?:\/\/cards\.iqiyi\.com\/(views_home\/3\.0\/qy_home|waterfall\/3\.0\/feed)\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺首页信息流广告", timeout=60, requires_body=true
+# 播放详情页
+response if ${url} ~= /^https?:\/\/cards\.iqiyi\.com\/views_plt\/3\.0\/player_tabs_v2\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺播放详情页广告", timeout=60, requires_body=true
+# 搜索页列表
+response if ${url} ~= /^https?:\/\/cards\.iqiyi\.com\/views_search\/3\.0\/(hot_query_)?search\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺搜索页列表广告", timeout=60, requires_body=true
+# 评论区
+response if ${url} ~= /^https?:\/\/comment-card\.iqiyi\.com\/views_comment\/3\.0\/long_video_comments\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺评论区", timeout=60, requires_body=true
+# 我的页面菜单
+response if ${url} ~= /^https?:\/\/iface2\.iqiyi\.com\/aggregate\/3\.0\/getMyMenus\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺我的页面菜单", timeout=60, requires_body=true
+# 首页左上角天气
+response if ${url} ~= /^https?:\/\/iface2\.iqiyi\.com\/control\/3\.0\/init_proxy\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺首页左上角天气", timeout=60, requires_body=true
+# 通用控制,各tab页二楼
+response if ${url} ~= /^https?:\/\/iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺通用控制", timeout=60, requires_body=true
+# 底部tab、顶部tab
+response if ${url} ~= /^https?:\/\/iface2\.iqiyi\.com\/views\/3\.0\/(bottom_theme|home_top_menu)\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺底部tab、顶部tab", timeout=60, requires_body=true
+# 搜索框填充词
+response if ${url} ~= /^https?:\/\/search\.video\.iqiyi\.com\/q\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺搜索框填充词", timeout=60, requires_body=true
+# 开屏广告,播放广告
+response if ${url} ~= /^https?:\/\/(kjp|t7z)\.cupid\.iqiyi\.com\/mixer\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/cnftp.js") with enable=${aiqiyi_enable}, tag="爱奇艺开屏广告", timeout=60, requires_body=true
+
+
+
+
+[MITM]
+hostname = -i.vip.iqiyi.com, *.iqiyi.com

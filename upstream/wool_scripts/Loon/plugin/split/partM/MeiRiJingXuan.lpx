@@ -1,0 +1,14 @@
+#!name=每日精选
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/MeiRiJingXuan.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partM/MeiRiJingXuan.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+response if ${url} ~= /http:\/\/dili.sqcosmos.com\/jiekou\/mains\/p\d+.html/i then response.json.jq(".album |= map(select(.id != \"4154\" and .id != \"4165\"))")
+request if ${url} ~= /http:\/\/dili.sqcosmos.com\/jiekou\/endpage\/ad/i then reject_dict(200)

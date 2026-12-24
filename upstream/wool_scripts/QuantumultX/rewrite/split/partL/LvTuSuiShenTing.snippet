@@ -1,0 +1,16 @@
+#!name=旅途随身听
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/LvTuSuiShenTing.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/QuantumultX/rewrite/split/partL/LvTuSuiShenTing.snippet
+#!tg-group=https://t.me/QuantumultXCommunity
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+^https?:\/\/www\.1314zhilv\.com\/ltsstnew\/(guideScenic\/getRecentlyUpdatedScenic|city\/getWeatherByCityName) url reject-dict
+# 首页北京城市导览图片,首页上方轮播图片净化
+^https?:\/\/www\.1314zhilv\.com\/ltsstnew\/(common\/getJGQIconNew|city\/getAllBannelByCity) url script-response-body https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/lvtusuishenting/ltsst-ad.js
+
+hostname = www.1314zhilv.com

@@ -1,0 +1,20 @@
+#!name=中油好客e站小程序
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/ZhongYouHaoKeEStation.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partZ/ZhongYouHaoKeEStation.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 弹窗广告
+request if ${url} ~= /^https?:\/\/minipro\.95504\.net\/app\/json\/ad\/getPopAdData/i then reject_dict(200)
+# 底部横幅广告
+request if ${url} ~= /^https?:\/\/minipro\.95504\.net\/app\/json\/ad\/getIndexAdData/i then reject_dict(200)
+
+
+[MITM]
+hostname = minipro.95504.net

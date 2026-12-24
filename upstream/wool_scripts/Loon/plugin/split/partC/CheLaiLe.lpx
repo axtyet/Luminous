@@ -1,0 +1,31 @@
+#!name=车来了
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/CheLaiLe.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partC/CheLaiLe.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rule]
+DOMAIN-SUFFIX,atrace.chelaile.net.cn, REJECT
+DOMAIN, logs.chelaile.net.cn, REJECT
+DOMAIN, ad.chelaile.net.cn, REJECT
+
+
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/pic1\.chelaile\.net\.cn\/adv\//i then reject(404)
+request if ${url} ~= /^https?:\/\/(api|atrace)\.chelaile\.net\.cn\/adpub\//i then reject(404)
+request if ${url} ~= /^https?:\/\/api\.chelaile\.net\.cn\/goocity\/advert\//i then reject(404)
+request if ${url} ~= /^https?:\/\/atrace\.chelaile\.net\.cn\/adpub\//i then reject_img(200)
+request if ${url} ~= /^https?:\/\/atrace\.chelaile\.net\.cn\/exhibit\?&adv_image/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/web\.chelaile\.net\.cn\/api\/adpub\/ad/i then reject(404)
+request if ${url} ~= /^https?:\/\/cdn\.\w{3}\.chelaileapp\.cn\/(api\/)?adpub/i then reject(404)
+
+
+[MITM]
+hostname = pic1.chelaile.net.cn, api.chelaile.net.cn, atrace.chelaile.net.cn, web.chelaile.net.cn, cdn.*.chelaileapp.cn

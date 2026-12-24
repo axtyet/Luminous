@@ -1,0 +1,18 @@
+#!name=爱牵挂care
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/AiQianGua.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partA/AiQianGua.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 去开屏，感谢【也許】投稿
+request if ${url} ~= /^https?:\/\/manager\.aiqiangua\.com:8080\/AqgNews\/api\/start_ad\.do/i then reject_dict(200)
+
+
+[MITM]
+hostname = manager.aiqiangua.com

@@ -1,0 +1,21 @@
+#!name=中通快递
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/ZhongTongExpress.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partZ/ZhongTongExpress.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 微信小程序净化
+request if ${url} ~= /^https?:\/\/hdgateway\.zto\.com\/getApolloConfig/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/hdgateway\.zto\.com\/track/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/hdgateway\.zto\.com\/getAdInfo/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/hdgateway\.zto\.com\/listJumperShow/i then reject_dict(200)
+
+
+[MITM]
+hostname = hdgateway.zto.com

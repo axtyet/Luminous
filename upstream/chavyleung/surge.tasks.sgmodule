@@ -1,0 +1,36 @@
+#!name=Chavy iOS Tasks Module
+#!desc=iOS Tasks 模块配置
+#!system=ios
+
+[Script]
+Tasks: 去哪儿 = type=cron,cronexp=4 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/qunar/qunar.js
+Tasks: 网易新闻 = type=cron,cronexp=4 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/neteasenews/neteasenews.js
+Tasks: 腾讯视频 = type=cron,cronexp=3 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/videoqq/videoqq.js
+Tasks: 10010 = type=cron,cronexp=0 9 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/10010/10010.js,wake-system=true
+Tasks: AcFun = type=cron,cronexp=3 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/acfun/acfun.js,wake-system=true
+Tasks: ApkTw = type=cron,cronexp=0 8 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/apktw/apktw.js,wake-system=true
+Tasks: BiliBili = type=cron,cronexp=2 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/bilibili/bilibili.js,wake-system=true, timeout = 60
+Tasks: V2EX = type=cron,cronexp=2 9 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/v2ex/v2ex.js,wake-system=true
+Tasks: WPS = type=cron,cronexp=0 9 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/wps/wps.js,wake-system=true
+Tasks: 叮咚买菜 = type=cron,cronexp=7 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/mcdd/mcdd.js,wake-system=true
+Tasks: 加油广东 = type=cron,cronexp=1 7 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/gdoil/gdoil.js,wake-system=true
+Tasks: 什么值得买 = type=cron,cronexp=2 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/smzdm/smzdm.js,wake-system=true
+Tasks: 喜马拉雅 = type=cron,cronexp=4 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/ximalaya/ximalaya.js,wake-system=true
+Tasks: 百度贴吧 = type=cron,cronexp=1 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/tieba/tieba.js,wake-system=true
+Tasks: 懂球帝 = type=cron,cronexp=4 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/dongqiudi/dongqiudi.js,wake-system=true
+Tasks: 飞客茶馆 = type=cron,cronexp=4 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/flyertea/flyertea.js,wake-system=true
+Tasks: 米游社 = type=cron,cronexp=2 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/mihoyo/mihoyo.js,wake-system=true
+Tasks: 美团 = type=cron,cronexp=7 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/meituan/meituan.js,wake-system=true
+Tasks: 芒果TV = type=cron,cronexp=2 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/mgtv/mgtv.js,wake-system=true
+Tasks: 时光相册 = type=cron,cronexp=7 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/everphoto/everphoto.js,wake-system=true
+Tasks: 苏宁易购 = type=cron,cronexp=7 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/suning/suning.js,wake-system=true
+Tasks: 顺丰速运 = type=cron,cronexp=6 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/sfexpress/sfexpress.js,wake-system=true
+Tasks: 网易云音乐 = type=cron,cronexp=1 7 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/neteasemusic/neteasemusic.js,wake-system=true
+Tasks: citybox-签到 = type=cron,cronexp=10 10 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/citybox/citybox.js,wake-system=true
+Tasks: 智行火车 = type=cron,cronexp=10 8 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/zxhc/zxhc.js,wake-system=true
+# Tasks: 美团外卖 = type=cron,cronexp=8 0 * * *,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/wmmeituan/wmmeituan.js
+
+Rewrite: 头脑吃鸡 = type=http-response,pattern=^https://tncj.hortorgames.com/chicken/fight/(answer|findQuiz),script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chavyleung/tncj/tncj.min.js,requires-body=true,max-size=0
+
+[MITM]
+hostname = %INSERT% tncj.hortorgames.com

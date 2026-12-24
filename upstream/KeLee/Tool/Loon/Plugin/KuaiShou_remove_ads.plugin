@@ -1,0 +1,20 @@
+#!name = 快手去广告
+#!desc = 移除开屏广告、应用内悬浮窗，精简我的页面。
+#!openUrl = https://apps.apple.com/app/id440948110
+#!author = 可莉🅥[https://gitlab.com/lodepuly/vpn_tool/-/blob/master/README.md]
+#!tag = 去广告
+#!system = 
+#!system_version = 
+#!loon_version = 3.2.1(749)
+#!homepage = https://gitlab.com/lodepuly/vpn_tool/-/blob/master/README.md
+#!icon = https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/KuaiShou.png
+#!date = 2024-09-05 22:55:00
+
+[Rewrite]
+
+[Script]
+# 视频流广告
+http-response ^https:\/\/az4-api(-idc)?\.ksapisrv\.com\/rest\/n\/feed\/selectionFast\? script-path = https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/KeLee/Resource/Script/KuaiShou/KuaiShou_remove_ads.js, requires-body = true, tag = 移除视频流广告
+
+[MitM]
+hostname = az4-api.ksapisrv.com, az4-api-idc.ksapisrv.com

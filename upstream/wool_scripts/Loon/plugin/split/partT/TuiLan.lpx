@@ -1,0 +1,20 @@
+#!name=推栏
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/TuiLan.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partT/TuiLan.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 去开屏广告 需要重装
+request if ${url} ~= /^https?:\/\/m\.pvp\.xoyo\.com\/conf\/server-mapping/i then reject_dict(200)
+
+
+
+
+[MITM]
+hostname = m.pvp.xoyo.com

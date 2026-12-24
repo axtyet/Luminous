@@ -1,0 +1,18 @@
+#!name=TT语音
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!category=奶思的模块
+#!homepage=https://github.com/fmz200/wool_scripts
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Shadowrocket/module/split/partT/TTVoice.srmodule
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/TTVoice.png
+#############################################
+
+
+[Map Local]
+# 开屏广告 个别图片误杀 如开启可自行添加主机名
+^https?:\/\/ga-album-cdnqn\.52tt\.com\/prod-yunying\/.+.jpg data-type=text data="{}" header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% ga-album-cdnqn.52tt.com

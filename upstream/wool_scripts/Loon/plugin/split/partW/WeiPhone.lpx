@@ -1,0 +1,24 @@
+#!name=威锋
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/WeiPhone.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partW/WeiPhone.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rule]
+# 广告联盟已包含, REJECT
+#DOMAIN-SUFFIX, aoodoo.feng.com, REJECT
+#DOMAIN-SUFFIX, push.feng.com, REJECT
+#DOMAIN-SUFFIX, aoodoo.weiphone.com, REJECT
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/api\.wfdata\.club\/v\d\/yesfeng\/(infoCenterAd|yesList)/i then reject(404)
+
+
+[MITM]
+hostname = api.wfdata.club

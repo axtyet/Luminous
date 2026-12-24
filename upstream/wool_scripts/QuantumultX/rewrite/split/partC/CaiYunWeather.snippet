@@ -1,0 +1,18 @@
+#!name=彩云天气
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/CaiYunWeather.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/QuantumultX/rewrite/split/partC/CaiYunWeather.snippet
+#!tg-group=https://t.me/QuantumultXCommunity
+#!date=2026-11-11 20:00:51
+#############################################
+
+
+^https?:\/\/api\.caiyunapp\.com\/v1\/activity url reject-dict
+
+# 2026双十一活动弹窗广告
+^https:\/\/starplucker\.cyapi\.cn\/v3\/config\/cypage\/(home|home_activity)\/conditions\/local url reject-dict
+
+
+hostname = wrapper.cyapi.cn, api.caiyunapp.com, starplucker.cyapi.cn

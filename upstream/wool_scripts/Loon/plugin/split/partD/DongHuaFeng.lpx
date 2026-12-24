@@ -1,0 +1,25 @@
+#!name=动画疯
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/DongHuaFeng.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partD/DongHuaFeng.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Argument]
+dshxfg_enable = switch,true,false,tag=动画疯-脚本开关
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/api\.gamer\.com\.tw\/mobile_app\/anime\/v\d\/anime_get_question\.php/i then reject_dict(200)
+
+
+[Script]
+# (黑屏25秒)
+response if ${url} ~= /^https?:\/\/api\.gamer\.com\.tw\/mobile_app\/anime\/v\d\/(token|m3u8).php\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/NobyDa/Bahamut/BahamutAnimeAds.js") with enable=${dshxfg_enable}, tag="动画疯", timeout=60, requires_body=true
+
+
+[MITM]
+hostname = api.gamer.com.tw

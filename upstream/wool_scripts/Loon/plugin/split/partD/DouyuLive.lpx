@@ -1,0 +1,32 @@
+#!name=斗鱼直播
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/DouyuLive.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partD/DouyuLive.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rule]
+DOMAIN-SUFFIX, wan.douyu.com, REJECT
+DOMAIN-SUFFIX, g.wan.douyu.com, REJECT
+DOMAIN-SUFFIX, dotcounter.douyutv.com, REJECT
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/daoyu\.sdo\.com\/api\/userCommon\/getAppStartAd/i then reject(404)
+request if ${url} ~= /^https?:\/\/rtbapi\.douyucdn\.cn\/japi\/sign\/app\/getinfo/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/staticlive\.douyucdn\.cn\/upload\/signs\//i then reject(404)
+request if ${url} ~= /^https?:\/\/staticlive\.douyucdn\.cn\/.+\/getStartSend/i then reject(404)
+request if ${url} ~= /^https?:\/\/staticlive\.douyucdn\.cn\/.+?\/getStartSend/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/capi\.douyucdn\.cn\/lapi\/sign\/app(api)?\/getinfo\?client_sys=ios/i then reject(404)
+request if ${url} ~= /^https?:\/\/capi\.douyucdn\.cn\/api\/ios_app\/check_update/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/capi\.douyucdn\.cn\/api\/v1\/getStartSend?client_sys=ios/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/douyucdn\.cn\/.+\/appapi\/getinfo/i then reject(404)
+request if ${url} ~= /^https?:\/\/douyucdn\.cn\/.+?\/appapi\/getinfo/i then reject_img(200)
+
+
+[MITM]
+hostname = daoyu.sdo.com, rtbapi.douyucdn.cn, staticlive.douyucdn.cn, capi.douyucdn.cn, douyucdn.cn

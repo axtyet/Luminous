@@ -1,0 +1,27 @@
+#!name=获取Cookie
+#!desc=适用于Loon脚本获取Cookie
+#!author=莫离
+#!homepage=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Moli-X/Loon/GetCookie.plugin
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Moli-X/Icon/Image/Cookie.png
+#!edit=https://github.com/Moli-X/Resources/edit/main/Loon/GetCookie.plugin
+
+
+[Script]
+
+# > 华住会签到:APP签到一次即可获取cookie
+http-request https:\/\/appgw\.huazhu\.com\/game\/sign_header tag=华住会获取签到Cookie, script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Moli-X/Script/Hzh.js, requires-body=false, img-url=https://raw.githubusercontent.com/evilbutcher/Quantumult_X/master/picture/hzh.png
+
+# > 京东签到 链接:https://home.m.jd.com/myJd/newhome.action  或旧版:https://bean.m.jd.com/bean/signIndex.action
+http-request ^https:\/\/(api\.m|me-api)\.jd\.com\/(client\.action\?functionId=signBean|user_new\/info\/GetJDUserInfoUnion\?) script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/NobyDa/JD-DailyBonus/JD_DailyBonus.js, tag=京东获取cookie, img-url=https://raw.githubusercontent.com/NobyDa/mini/master/Color/jd.png
+http-request ^https:\/\/ms\.jr\.jd\.com\/gw\/generic\/hy\/h5\/m\/appSign\? script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/NobyDa/JD-DailyBonus/JD_DailyBonus.js, tag=京东获取cookie,img-url=https://raw.githubusercontent.com/NobyDa/mini/master/Color/jd.png
+
+# > 阿里云盘签到 打开APP获取Token 链接:https://auth.aliyundrive.com/v2/account/token
+http-request ^https:\/\/auth\.aliyundrive\.com\/v2\/account\/token script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/zqzess/js/Mine/aDriveCheckIn/aDriveCheckIn.js, requires-body=true, timeout=10, enabled=false, tag=阿里网盘token获取, img-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Moli-X/Icon/Image/AL.png
+
+# > 顺丰速运获取Token
+# http-response ^https:\/\/mcs-mimp-web\.sf-express\.com\/mcs-mimp\/share\/weChat\/shareGiftReceiveRedirect.+ script-path=https://gist.githubusercontent.com/Sliverkiss/1fb1cf9cd7486d30752b1ba29b871e37/raw/sfsy.js, requires-body=true, timeout=60, tag=顺丰速运获取token,img-url=https://raw.githubusercontent.com/Sliverkiss/QuantumultX/main/icon/sfsy.png
+
+
+
+[MITM]
+hostname = appgw.huazhu.com ,ms.jr.jd.com, me-api.jd.com, api.m.jd.com, auth.aliyundrive.com,mcs-mimp-web.sf-express.com
