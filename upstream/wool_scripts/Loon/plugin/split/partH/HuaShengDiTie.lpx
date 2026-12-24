@@ -1,0 +1,18 @@
+#!name=花生地铁
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/HuaShengDiTie.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partH/HuaShengDiTie.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/cmsapi\.wifi8\.com\/v\d\/(emptyAd|adNew)\//i then reject(404)
+request if ${url} ~= /^https?:\/\/cmsfile\.wifi8\.com\/uploads\/png\//i then reject_img(200)
+
+
+[MITM]
+hostname = cmsapi.wifi8.com, cmsfile.wifi8.com

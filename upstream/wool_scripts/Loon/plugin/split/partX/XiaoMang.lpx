@@ -1,0 +1,32 @@
+#!name=小芒
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/XiaoMang.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partX/XiaoMang.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Argument]
+xnmh_enable = switch,true,false,tag=小芒-脚本开关
+
+[Rewrite]
+# app去广告 感谢【sliverkiss】分享
+# 我的页面-猜你喜欢
+request if ${url} ~= /^https:\/\/mgesq\.api\.mgtv\.com\/v2\/goods\/guess_you_like/i then reject_dict(200)
+# 我的页面-
+request if ${url} ~= /https:\/\/mgesq.api.mgtv.com\/v2\/user\/center\/icon/i then reject_dict(200)
+# 搜索排行榜单
+request if ${url} ~= /^https:\/\/mgesq\.api\.mgtv\.com\/search\/goods\/rank/i then reject_dict(200)
+# 底部按钮、我的页面左上角
+request if ${url} ~= /^https:\/\/mgesq\.api\.mgtv\.com\/user\/center\/config/i then reject_dict(200)
+
+
+[Script]
+response if ${url} ~= /https:\/\/mgesq.api.mgtv.com\/dsl\/index.+/i then script("https://raw.githubusercontent.com/Sliverkiss/QuantumultX/main/AdBlock/xmApp/xmApp.js") with enable=${xnmh_enable}, tag="小芒APP主页广告", timeout=60, requires_body=true
+
+
+[MITM]
+hostname = mgesq.api.mgtv.com, *.hitv.com

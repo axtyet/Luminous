@@ -1,0 +1,31 @@
+#!name=驾校一点通
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!category=奶思的模块
+#!homepage=https://github.com/fmz200/wool_scripts
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Surge/module/split/partJ/JiaXiaoYiDianTong.sgmodule
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/JiaXiaoYiDianTong.png
+#############################################
+
+
+[Rule]
+DOMAIN,richmanapi.jxedt.com,REJECT
+DOMAIN,richmanmain.jxedt.com,REJECT
+DOMAIN,richmanrules.jxedt.com,REJECT
+
+[URL Rewrite]
+# 开屏广告 感谢【jinlvei】分享
+^https?:\/\/richmanrules\.ksedt\.com\/intellectWaterfall(Bidding)?\/find - reject
+^https?:\/\/api\.jxedt\.com\/ad\/ - reject
+
+[Map Local]
+^https?:\/\/richmanapi\.jxedt\.com\/api\/(ad|adplus|banadplus)\/ data-type=text data=" " status-code=200
+
+^https?:\/\/api\.jxedt\.com\/jump\/EMiCcDNp data-type=tiny-gif status-code=200
+
+^https?:\/\/richmanmain\.jxedt\.com\/advertisement\/fallback data-type=tiny-gif status-code=200
+
+[MITM]
+hostname = %APPEND% richmanrules.ksedt.com, api.jxedt.com, richmanapi.jxedt.com

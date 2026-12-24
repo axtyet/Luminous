@@ -1,0 +1,25 @@
+#!name=万词王
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/WanCiWang.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partW/WanCiWang.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 感谢【sliverkiss】分享
+# 移除开屏
+request if ${url} ~= /^https?:\/\/wanciwangdata\.oss-cn-beijing\.aliyuncs\.com\/startup\/resource\/content.+/i then reject(404)
+# 移除banner广告
+request if ${url} ~= /^https?:\/\/recite\.perfectlingo\.com\/api\/recite\/app-act\/act-list.+/i then reject_dict(200)
+# 移除底部广告
+request if ${url} ~= /^https?:\/\/recite\.perfectlingo\.com\/api\/recite\/content-recommend\/v\d\/get-by-uid.+/i then reject_dict(200)
+# 移除悬浮广告
+request if ${url} ~= /^https?:\/\/recite\.perfectlingo\.com\/api\/recite\/floating-window\/v\d\/get-show.+/i then reject_dict(200)
+
+
+[MITM]
+hostname = wanciwangdata.oss-cn-beijing.aliyuncs.com, recite.perfectlingo.com

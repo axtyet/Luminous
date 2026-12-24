@@ -1,0 +1,23 @@
+#!name=旅途随身听
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!category=奶思的模块
+#!homepage=https://github.com/fmz200/wool_scripts
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Surge/module/split/partL/LvTuSuiShenTing.sgmodule
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/LvTuSuiShenTing.png
+#############################################
+
+
+#!arguments=lvtusvuftk_enable:true
+
+[Map Local]
+^https?:\/\/www\.1314zhilv\.com\/ltsstnew\/(guideScenic\/getRecentlyUpdatedScenic|city\/getWeatherByCityName) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+# 首页北京城市导览图片,首页上方轮播图片净化
+旅途随身听 = type=http-response, pattern=^https?:\/\/www\.1314zhilv\.com\/ltsstnew\/(common\/getJGQIconNew|city\/getAllBannelByCity), script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/lvtusuishenting/ltsst-ad.js, requires-body=true, timeout=60
+
+[MITM]
+hostname = %APPEND% www.1314zhilv.com

@@ -1,0 +1,21 @@
+#!name= Unlock Apple News 🇺🇸US
+#!desc=解锁🇺🇸US地区的News，注：使用过程中gateway.icloud.com会走与News相同的代理线路。
+# 该插件需要匹配代理策略组
+
+[Rule]
+# > Apple News
+# > iCloud
+DOMAIN-SUFFIX,gateway.icloud.com
+# > Apple News
+DOMAIN-SUFFIX,news-edge.apple.com
+DOMAIN-SUFFIX,news-events.apple.com
+DOMAIN-SUFFIX,apple.comscoreresearch.com
+# News+ Audio
+URL-REGEX,^https?:\/\/news-assets\.apple\.com\/.*(audio-narrative).*
+
+[Script]
+http-request ^https?:\/\/news-(edge|events)\.apple\.com(\/v1\/configs|\/analyticseventsv2\/async).* script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/VirgilClyne/js/archive/Apple_News.js, requires-body=true, tag=Apple_News
+http-request ^https?:\/\/news-(client-search)\.apple\.com\/(v1\/search\?).* script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/VirgilClyne/js/archive/Apple_News.js, tag=Apple_News
+
+[MITM]
+hostname = news-client.apple.com, news-client-search.apple.com, news-edge.apple.com, news-events.apple.com, newsletter-edge.apple.com

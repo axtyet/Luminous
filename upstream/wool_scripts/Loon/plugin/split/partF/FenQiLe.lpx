@@ -1,0 +1,18 @@
+#!name=分期乐
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/FenQiLe.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partF/FenQiLe.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/fm\.fenqile\.com\/routev2\/other\/getfloatAd\.json/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/fm\.fenqile\.com\/routev2\/other\/startImg\.json/i then reject_img(200)
+
+
+[MITM]
+hostname = fm.fenqile.com

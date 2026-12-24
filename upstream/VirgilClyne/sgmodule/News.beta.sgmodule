@@ -1,0 +1,24 @@
+#!name= iRingo: 📰 News β
+#!desc=(BETA)\n1.自定义解锁News的地区\n2.Coming Soon…
+#!openUrl=http://boxjs.com/#/app/iRingo.News.beta
+#!author=VirgilClyne
+#!homepage=https://github.com/VirgilClyne
+#!manual=https://github.com/VirgilClyne/iRingo/wiki/📰News
+#!icon=https://www.apple.com/v/apple-news/i/images/shared/icon_news_plus__c9r2qvl6xfqu_large.png
+#!category= iRingo
+#!arguments=CountryCode:US,Proxy: 🇺🇸美国,NewsPlusUser: true
+#!arguments-desc=CountryCode: 国家或地区代码\nProxy: News 分流规则使用的策略名\nNewsPlusUser: 是否为 News+ 用户
+
+[Rule]
+# ☁️ iCloud
+DOMAIN,gateway.icloud.com,{{{Proxy}}}
+# 📰 News
+RULE-SET,https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/VirgilClyne/RuleSet/News.list,{{{Proxy}}}
+
+[Script]
+📰 News.v1.configs.request = type=http-request, pattern=^https?:\/\/news(-todayconfig)?-edge\.apple\.com\/v1\/configs, requires-body=1, engine=webview, debug=1, script-path=https://raw.githubusercontent.com/VirgilClyne/iRingo/beta/js/News.request.beta.js, argument=CountryCode={{{CountryCode}}}
+📰 News.analyticseventsv2.async.request = type=http-request, pattern=^https?:\/\/news(-sports)?-events\.apple\.com\/analyticseventsv2\/async, requires-body=1, engine=webview, debug=1, script-path=https://raw.githubusercontent.com/VirgilClyne/iRingo/beta/js/News.request.beta.js, argument=
+📰 News.v1.search.request = type=http-request, pattern=^https?:\/\/news-client-search\.apple\.com\/v1\/search, requires-body=0, engine=webview, debug=1, script-path=https://raw.githubusercontent.com/VirgilClyne/iRingo/beta/js/News.request.beta.js, argument=CountryCode={{{CountryCode}}}&NewsPlusUser={{{NewsPlusUser}}}
+
+[MITM]
+hostname = %APPEND% news-edge.apple.com, news-todayconfig-edge.apple.com, newsletter-edge.apple.com, news-events.apple.com, news-sports-events.apple.com, news-client.apple.com, news-client-search.apple.com, news-assets.apple.com, *.apple.news

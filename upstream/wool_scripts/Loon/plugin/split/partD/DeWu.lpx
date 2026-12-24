@@ -1,0 +1,18 @@
+#!name=得物
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/DeWu.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partD/DeWu.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 开屏广告 【Runestoner】分享
+request if ${url} ~= /^https?:\/\/app\.dewu\.com\/api\/v1\/app\/advertisement/i then reject(404)
+request if ${url} ~= /^https?:\/\/cdn\.poizon\.com\/node-common\/.*.jpg/i then reject(200)
+
+[MITM]
+hostname = app.dewu.com, cdn.poizon.com

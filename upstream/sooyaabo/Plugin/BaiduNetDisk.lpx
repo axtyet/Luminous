@@ -1,0 +1,54 @@
+#!name = 百度网盘
+#!desc = 过滤百度网盘广告，解锁部分SVIP功能。
+#!openUrl = https://apps.apple.com/app/id547166701
+#!author = RuCu6[https://github.com/RuCu6], chxm1023[https://github.com/chxm1023], GieGie777[https://t.me/GieGie777], ddgksf2013[https://github.com/ddgksf2013], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!tag = 去广告, 解锁会员
+#!system = 
+#!system_version = 
+#!loon_version = 3.3.7(921)
+#!homepage = https://github.com/sooyaaabo/Loon/blob/main/README.md
+#!icon = https://raw.githubusercontent.com/sooyaaabo/Loon/main/Icon/App-Icon/BaiduNetDisk.png
+#!date = 2025-12-16 20:00
+
+# 2025-01-09
+# https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chxm1023/Rewrite/bdcloud.js
+# 2024-11-16
+# https://raw.githubusercontent.com/WeiGiegie/666/main/panda.js
+# 2024-11-29
+# https://gist.githubusercontent.com/ddgksf2013/f43026707830c7818ee3ba624e383c8d/raw/baiduCloud.adblock.js
+# 2025-05-13 15:17:08
+# https://kelee.one/Tool/Loon/Lpx/BaiduNetDisk_remove_ads.lpx
+
+[Rewrite]
+# RuCu6
+^https?:\/\/pan\.baidu\.com\/(?:act\/|aipic\/|aisearch\/|api\/getsyscfg\?) reject-dict
+
+# 可莉🅥
+# 应用配置
+^https:\/\/pan\.baidu\.com\/api\/getconfig reject-dict
+^https:\/\/pan\.baidu\.com\/api\/getsyscfg reject-dict
+# 签到任务配置
+^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist reject-dict
+# 弹窗配置、信息流广告
+^https:\/\/pan\.baidu\.com\/act\/api\/activityentry reject-dict
+# 我的 - 游戏中心
+^https:\/\/pan\.baidu\.com\/rest\/2\.0\/membership\/user\?method=gamecenter reject-dict
+# 我的页面 - 其他推广
+^https:\/\/pan\.baidu\.com\/act\/v2\/welfare\/list reject-dict
+# 广告配置
+^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adv reject-dict
+
+[Script]
+# chxm1023
+http-response ^https?:\/\/pan\.baidu\.com\/(youai\/(user\/.+\/getminfo|membership\/.+\/adswitch)|(rest\/.+\/membership\/user|act\/.+\/(bchannel|welfare)\/list|api\/usercfg)) script-path = https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chxm1023/Rewrite/bdcloud.js, requires-body = true, tag = [百度网盘]会员权益@chxm1023
+
+# WeiGiegie
+http-response ^https?:\/\/pan\.baidu\.com\.+(rest\/.+\/membership\/user|api\/user\/getinfo|act\/v2\/welfare\/list|api\/taskscore\/tasklist)\? script-path = https://raw.githubusercontent.com/WeiGiegie/666/main/panda.js, requires-body = true, tag = [百度网盘]会员权益@WeiGiegie
+
+# ddgksf2013
+# 视频倍速
+http-request ^https:\/\/pan\.baidu\.com\/api\/streaming\?app_id=\d+&type=M3U8_HQ_1080 script-path = https://gist.githubusercontent.com/ddgksf2013/f43026707830c7818ee3ba624e383c8d/raw/baiduCloud.adblock.js, tag = [百度网盘]视频倍速@ddgksf2013
+http-response ^https:\/\/pan\.baidu\.com\/rest\/.*\/membership\/user script-path = https://gist.githubusercontent.com/ddgksf2013/f43026707830c7818ee3ba624e383c8d/raw/baiduCloud.adblock.js, requires-body = true, tag = [百度网盘]视频倍速@ddgksf2013
+
+[Mitm]
+hostname = pan.baidu.com, afd.baidu.com

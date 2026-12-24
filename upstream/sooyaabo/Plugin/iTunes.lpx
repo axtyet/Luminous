@@ -1,0 +1,36 @@
+#!name = iTunes
+#!desc = iTunes系列解锁合集，在设置中选择需要使用的原作者脚本以使用此插件。
+#!openUrl = 
+#!author = chxm1023[https://github.com/chxm1023], ddgksf2013[https://github.com/ddgksf2013], Guding88[https://github.com/Guding88]
+#!tag = 解锁会员
+#!system = 
+#!system_version = 
+#!loon_version = 3.3.7(921)
+#!homepage = https://github.com/sooyaaabo/Loon/blob/main/README.md
+#!icon = https://raw.githubusercontent.com/sooyaaabo/Loon/main/Icon/App-Icon/iTunes.png
+#!date = 2025-12-28 11:00
+
+# 2025-11-28
+# https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chxm1023/Rewrite/iTunes.js
+# 2024-01-24
+# https://ddgksf2013.top/scripts/buyitunes.vip.js
+# 2024-02-10
+# https://github.com/Guding88/Script/blob/main/APPheji_iTunes.js
+
+[Argument]
+iTunes-chxm1023 = switch, false, true, tag = iTunes-chxm1023, desc = 是否启用chxm1023的脚本来解锁iTunes系列
+iTunes-ddgksf2013 = switch, false, true, tag = iTunes-ddgksf2013, desc = 是否启用ddgksf2013的脚本来解锁iTunes系列
+iTunes-Guding88 = switch, false, true, tag = iTunes-Guding88, desc = 是否启用Guding88的脚本来解锁iTunes系列
+
+[Script]
+# chxm1023
+http-response ^https?:\/\/buy\.itunes\.apple\.com\/verifyReceipt$ script-path = https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/chxm1023/Rewrite/iTunes.js, requires-body = true, tag = [iTunes]解锁会员@chxm1023, enable={iTunes-chxm1023}
+
+# ddgksf2013
+http-response ^https?:\/\/buy\.itunes\.apple\.com\/verifyReceipt$ script-path = https://raw.githubusercontent.com/sooyaaabo/Loon/main/Script/iTunes/iTunes-ddgksf2013.js, requires-body = true, tag = [iTunes]解锁会员@ddgksf2013, enable={iTunes-ddgksf2013}
+
+# Guding88
+http-response ^https?:\/\/buy\.itunes\.apple\.com\/verifyReceipt$ script-path = https://raw.githubusercontent.com/Guding88/Script/main/APPheji_iTunes.js, requires-body = true, tag = [iTunes]解锁会员@Guding88, enable={iTunes-Guding88}
+
+[MitM]
+hostname = buy.itunes.apple.com

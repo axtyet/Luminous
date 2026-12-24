@@ -1,0 +1,40 @@
+#!name=58同城
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/58TongCheng.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/part5/58TongCheng.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rule]
+DOMAIN, track.58.com, REJECT
+DOMAIN, tracklog.58.com, REJECT
+DOMAIN-SUFFIX, 58mingri.cn, REJECT
+DOMAIN-SUFFIX, 58mingtian.cn, REJECT
+DOMAIN-SUFFIX, sc.58mingtian.cn, REJECT
+DOMAIN-SUFFIX, t1.58cdn.com.cn, REJECT
+DOMAIN-SUFFIX, t2.58cdn.com.cn, REJECT
+DOMAIN-SUFFIX, t3.58cdn.com.cn, REJECT
+DOMAIN-SUFFIX, adshow.58.com, REJECT
+DOMAIN-SUFFIX, brandshow.58.com, REJECT
+DOMAIN-SUFFIX, jing.58.com, REJECT
+DOMAIN-SUFFIX, jumpluna.58.com, REJECT
+DOMAIN-SUFFIX, news.58.com, REJECT
+DOMAIN-SUFFIX, track.58.com, REJECT
+DOMAIN-SUFFIX, tracklog.58.com, REJECT
+DOMAIN-SUFFIX, zzpush.58.com, REJECT
+DOMAIN-SUFFIX, jump.luna.58.com, REJECT
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/.+?\.58cdn\.com\.cn\/brandads\//i then reject(200)
+request if ${url} ~= /^https?:\/\/app\.58\.com\/api\/home\/(advertising|appadv)\//i then reject(404)
+request if ${url} ~= /^https?:\/\/app\.58\.com\/api\/home\/invite\/popupAdv/i then reject(200)
+request if ${url} ~= /^https?:\/\/app\.58\.com\/api\/log\//i then reject(404)
+
+
+[MITM]
+hostname = *.58cdn.com.cn, app.58.com

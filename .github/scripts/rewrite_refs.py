@@ -60,7 +60,7 @@ def build_subs():
                              f"axtyet/Luminous/{kind}upstream/{a}/"))
                 subs.append((f"axtyet/{repo}/{kind}{a}",
                              f"axtyet/Luminous/{kind}upstream/{a}"))
-    subs.append(("axtyet/Luminous/main/Adblock.list",
+    subs.append(("axtyet/Luminous/main/lists/Adblock.list",
                  "axtyet/Luminous/main/lists/Adblock.list"))
     # upstream links -> Luminous mirror
     for repo, branch, target in MAPPINGS:

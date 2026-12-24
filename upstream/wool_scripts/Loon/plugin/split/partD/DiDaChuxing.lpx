@@ -1,0 +1,22 @@
+#!name=嘀嗒出行
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/DiDaChuxing.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partD/DiDaChuxing.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 小程序净化
+request if ${url} ~= /^https?:\/\/capis(-\d)?\.didapinche\.com\/adbase/i then reject(404)
+request if ${url} ~= /^https?:\/\/capis(-\d)?\.didapinche\.com\/ad\//i then reject(404)
+request if ${url} ~= /^https?:\/\/adx-cn\.anythinktech\.com\/bid/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/capis(-?\w*)?\.didapinche\.com\/publish\/api\/upgrade/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/www\.didapinche\.com\/app\/adstat\//i then reject(200)
+
+
+[MITM]
+hostname = capis*.didapinche.com, adx-cn.anythinktech.com, www.didapinche.com

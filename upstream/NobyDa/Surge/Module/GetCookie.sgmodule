@@ -1,0 +1,17 @@
+#!name=🐻 签到脚本Cookie获取
+#!desc=该模块适用于NobyDa定时签到脚本的Cookie获取. 集成: 爱奇艺, 哔哩哔哩漫画, 百度贴吧, 快看漫画, 携程旅行。
+#!system=ios
+
+[Script]
+爱奇艺Cookie = type=http-request,pattern=^https:\/\/passport\.iqiyi\.com\/apis\/user\/,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/NobyDa/iQIYI-DailyBonus/iQIYI.js
+
+哔哩漫画Cookie = type=http-request,pattern=^https:\/\/app\.bilibili\.com\/x\/v\d\/account\/myinfo,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/NobyDa/Bilibili-DailyBonus/Manga.js
+
+百度贴吧Cookie = type=http-request,pattern=^https?:\/\/(c\.tieba|tiebac)\.baidu\.com\/c\/s\/login,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/NobyDa/BDTieBa-DailyBonus/TieBa.js
+
+快看漫画Cookie = type=http-request,pattern=^https:\/\/api\.kkmh\.com\/v\d\/passport\/user,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/NobyDa/KuaiKan-DailyBonus/KKMH.js
+
+携程旅行Cookie = type=http-response,pattern=^https:\/\/m\.ctrip\.com\/restapi\/soa2\/\d+\/[a-zA-Z]+Login(?:$|\?),requires-body=1,script-path=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/NobyDa/Ctrip-DailyBonus/Ctrip.js
+
+[MITM]
+hostname = %APPEND% passport.iqiyi.com, app.bilibili.com, c.tieba.baidu.com, tiebac.baidu.com, api.kkmh.com, m.ctrip.com

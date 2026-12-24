@@ -1,0 +1,18 @@
+#!name=正气助手
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/ZhengQiZhuShou.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partZ/ZhengQiZhuShou.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 去主界面广告
+request if ${url} ~= /^https?:\/\/apio\.zhengqi100\.com\/forum\/thread\/listsHome/i then reject_dict(200)
+
+
+[MITM]
+hostname = apio.zhengqi100.com

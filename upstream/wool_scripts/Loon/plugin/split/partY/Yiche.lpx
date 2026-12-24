@@ -1,0 +1,28 @@
+#!name=易车
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/Yiche.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partY/Yiche.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rule]
+DOMAIN, adx.yiche.com, REJECT
+DOMAIN, log.ycapp.yiche.com, REJECT
+DOMAIN-SUFFIX, bglog.bitauto.com, REJECT
+DOMAIN-SUFFIX, g.bitauto.com, REJECT
+DOMAIN-SUFFIX, gimg.bitauto.com, REJECT
+DOMAIN-SUFFIX, gstat.bitauto.com, REJECT
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/api\.ycapp\.yiche\.com\/appnews\/getadlist/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/api\.ycapp\.yiche\.com\/yicheapp\/getadlist/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/cheyouapi\.ycapp\.yiche\.com\/appforum\/getusermessagecount/i then reject_img(200)
+
+
+[MITM]
+hostname = api.ycapp.yiche.com, cheyouapi.ycapp.yiche.com

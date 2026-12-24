@@ -1,0 +1,19 @@
+#!name=超级课程表
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/ChaoJiKeChengBiao.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partC/ChaoJiKeChengBiao.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+# 开屏广告 由【jinlvei】分享
+request if ${url} ~= /^https?:\/\/182\.92\.244\.70\/d\/json/i then reject_dict(200)
+request if ${url} ~= /http:\/\/ad\.myfriday\.cn\/d\/json\/1\.1/i then reject(404)
+
+
+[MITM]
+hostname = 182.92.244.70, ad.myfriday.cn

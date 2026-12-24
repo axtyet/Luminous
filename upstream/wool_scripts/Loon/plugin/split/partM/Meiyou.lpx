@@ -1,0 +1,33 @@
+#!name=美柚
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/Meiyou.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partM/Meiyou.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Argument]
+meiyou_enable = switch,true,false,tag=美柚-脚本开关
+
+[Rule]
+DOMAIN, ad.seeyouyima.com, REJECT
+
+
+[Rewrite]
+request if ${url} ~= /^http:\/\/x\.seeyouyima\.com\/adx\/staticstics\?/i then reject(404)
+request if ${url} ~= /^https:\/\/axxd\.xmseeyouyima\.com\/ad\//i then reject(404)
+request if ${url} ~= /^https:\/\/axxd\.xmseeyouyima\.com\/ad_statistics\?/i then reject(404)
+request if ${url} ~= /^https:\/\/axxd\.xmseeyouyima\.com\/v1\/getad\?/i then reject(404)
+request if ${url} ~= /^https:\/\/axxd\.xmseeyouyima\.com\/pregetad\?/i then reject(404)
+
+
+[Script]
+response if ${url} ~= /^https:\/\/config-service\.seeyouyima\.com\/api\/configs\/batch\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/meiyou/meiyou_ads.js") with enable=${meiyou_enable}, tag="美柚App净化", timeout=60, requires_body=true
+response if ${url} ~= /^https:\/\/config-service\.seeyouyima\.com\/api\/configs\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Scripts/meiyou/meiyou_ads.js") with enable=${meiyou_enable}, tag="美柚App净化", timeout=60, requires_body=true
+
+
+[MITM]
+hostname = x.seeyouyima.com, axxd.xmseeyouyima.com, config-service.seeyouyima.com

@@ -1,0 +1,23 @@
+#!name=易车
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/Yiche.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/QuantumultX/rewrite/split/partY/Yiche.snippet
+#!tg-group=https://t.me/QuantumultXCommunity
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+host, adx.yiche.com, reject
+host, log.ycapp.yiche.com, reject
+host-suffix, bglog.bitauto.com, reject
+host-suffix, g.bitauto.com, reject
+host-suffix, gimg.bitauto.com, reject
+host-suffix, gstat.bitauto.com, reject
+
+^https?:\/\/api\.ycapp\.yiche\.com\/appnews\/getadlist url reject-img
+^https?:\/\/api\.ycapp\.yiche\.com\/yicheapp\/getadlist url reject-img
+^https?:\/\/cheyouapi\.ycapp\.yiche\.com\/appforum\/getusermessagecount url reject-img
+
+hostname = api.ycapp.yiche.com, cheyouapi.ycapp.yiche.com

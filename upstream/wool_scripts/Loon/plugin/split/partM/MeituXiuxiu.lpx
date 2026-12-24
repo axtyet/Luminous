@@ -1,0 +1,33 @@
+#!name=美图秀秀
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/meituxiuxiu.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partM/MeituXiuxiu.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rule]
+DOMAIN-SUFFIX, corp.meitu.com, REJECT
+DOMAIN-SUFFIX, gg.meitu.com, REJECT
+DOMAIN-SUFFIX, message.meitu.com, REJECT
+DOMAIN-SUFFIX, tuiguang.meitu.com, REJECT
+DOMAIN-SUFFIX, xiuxiu.android.dl.meitu.com, REJECT
+DOMAIN-SUFFIX, adui.tg.meitu.com, REJECT
+DOMAIN-SUFFIX, rabbit.tg.meitu.com, REJECT
+DOMAIN-SUFFIX, meitubeauty.meitudata.com, REJECT
+DOMAIN-SUFFIX, xiuxiu.mobile.meitudata.com, REJECT
+DOMAIN-SUFFIX, dc.meitustat.com, REJECT
+DOMAIN-SUFFIX, mdc.meitustat.com, REJECT
+DOMAIN-SUFFIX, rabbit.meitustat.com, REJECT
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/mea\.meitudata\.com\/kaiping/i then reject(404)
+request if ${url} ~= /^https?:\/\/adui\.tg\.meitu\.com/i then reject_dict(200)
+
+
+[MITM]
+hostname = mea.meitudata.com, adui.tg.meitu.com

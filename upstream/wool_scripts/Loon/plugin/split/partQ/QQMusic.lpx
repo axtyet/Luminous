@@ -1,0 +1,58 @@
+#!name=QQ音乐
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/QQMusic.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partQ/QQMusic.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rule]
+DOMAIN, adstats.tencentmusic.com, REJECT
+DOMAIN, ad.tencentmusic.com, REJECT
+DOMAIN, adcdn.tencentmusic.com, REJECT
+DOMAIN, adcdn6.tencentmusic.com, REJECT
+DOMAIN, adexpo.tencentmusic.com, REJECT
+DOMAIN, adclick.tencentmusic.com, REJECT
+DOMAIN, otheve.beacon.qq.com, REJECT
+DOMAIN, monitor.music.qq.com, REJECT
+DOMAIN, stat.y.qq.com, REJECT
+DOMAIN, tmead.y.qq.com-NO-DROP, REJECT
+DOMAIN, oth.str.mdt.qq.com, REJECT
+DOMAIN, h.trace.qq.com, REJECT
+DOMAIN, sdk.e.qq.com, REJECT
+DOMAIN, p.l.qq.com, REJECT
+DOMAIN, us.l.qq.com, REJECT
+DOMAIN, tangram.e.qq.com, REJECT
+DOMAIN, tmeadbak.y.qq.com-NO-DROP, REJECT
+DOMAIN-SUFFIX, imtmp.net, REJECT
+DOMAIN, tmeadcomm.y.qq.com, REJECT
+DOMAIN, ad.tencentmusic.com, REJECT
+DOMAIN, adstats.tencentmusic.com, REJECT
+DOMAIN, tmead.y.qq.com, REJECT
+DOMAIN-SUFFIX, rqd.qq.com, REJECT
+DOMAIN-SUFFIX, wup.imtt.qq.com, REJECT
+DOMAIN-SUFFIX, gdt.qq.com, REJECT
+DOMAIN-SUFFIX, android.rqd.qq.com, REJECT
+DOMAIN-SUFFIX, e.qq.com, REJECT
+DOMAIN-SUFFIX, v.gdt.qq.com, REJECT
+DOMAIN, amsweb-cdn-gz-1258344696.file.myqcloud.com, REJECT
+DOMAIN, wallpaper-1258344696.file.myqcloud.com, REJECT
+DOMAIN, xs.gdt.qq.com, REJECT
+IP-CIDR, 120.222.240.171/32, REJECT, no-resolve
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/us\.l\.qq\.com\/exapp/i then reject(404)
+request if ${url} ~= /^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/t_splash_info\//i then reject(404)
+request if ${url} ~= /^https?:\/\/.+?\/music\/common\/upload\/t_splash_info\//i then reject(404)
+request if ${url} ~= /^https?:\/\/y\.gtimg\.cn\/music\/common\/\/upload\/kg_ad\/.*?\d{4}\.jpg/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/targeted_ads/i then reject_img(200)
+request if ${url} ~= /^https?:\/\/((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\/music\/common\/upload\/t_splash_info\//i then reject(404)
+request if ${url} ~= /^https:\/\/music\.y\.qq\.com\/maproxy\/getPbCompressAd/i then reject(404)
+
+
+[MITM]
+hostname = us.l.qq.com, y.gtimg.cn, music.y.qq.com

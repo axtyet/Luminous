@@ -1,0 +1,31 @@
+#!name=韩剧TV
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/HanJuTV.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partH/HanJuTV.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rule]
+DOMAIN,mi.gdt.qq.com,REJECT
+DOMAIN,adsmind.ugdtimg.com,REJECT
+DOMAIN,pgdt.ugdtimg.com,REJECT
+DOMAIN,v2mi.gdt.qq.com,REJECT
+DOMAIN,da.bridgeturbo.com,REJECT
+DOMAIN,adx-os.bridgeturbo.com,REJECT
+DOMAIN,adx-bj.anythinktech.com,REJECT
+DOMAIN,mobads.baidu.com,REJECT
+
+
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/gfp\.veta\.naver\.com\/adcall\?/i then reject(404)
+request if ${url} ~= /^https?:\/\/api\.hanju\.koudaibaobao\.com\/api\/carp\/kp\?/i then reject(404)
+
+
+[MITM]
+hostname = gfp.veta.naver.com, api.hanju.koudaibaobao.com

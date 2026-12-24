@@ -1,0 +1,22 @@
+#!name = 555电影去广告
+#!desc = 移除开屏广告和各类横幅广告，支持iPadOS。
+#!openUrl = https://5wuv.com/
+#!author = 可莉🅥[https://gitlab.com/lodepuly/vpn_tool/-/blob/master/README.md]
+#!tag = 去广告
+#!system = iOS, iPadOS
+#!system_version = 
+#!loon_version = 3.2.1(749)
+#!homepage = https://gitlab.com/lodepuly/vpn_tool/-/blob/master/README.md
+#!icon = https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/555DY.png
+#!date = 2024-08-28 15:16:38
+
+[Rewrite]
+# 广告配置
+^https:\/\/app-v1\.ecoliving168\.com\/api\/v1\/advert\/config reject-dict
+
+[Script]
+# 移除横幅广告
+http-response ^https:\/\/app-v1\.ecoliving168\.com\/api\/v1\/movie\/index_recommend\? script-path = https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/KeLee/Resource/Script/555DY/555DY_remove_ads.js, requires-body = true, tag = 移除横幅广告
+
+[MitM]
+hostname = app-v1.ecoliving168.com

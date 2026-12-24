@@ -1,0 +1,18 @@
+#!name=迅游加速器
+#!desc=某些APP要清除缓存或者重新安装拦截广告才会生效！
+#!author=奶思
+#!homepage=https://github.com/fmz200/wool_scripts
+#!icon=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/icons/apps/XunYouAccelerator.png
+#!raw-url=https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/wool_scripts/Loon/plugin/split/partX/XunYouAccelerator.lpx
+#!tg-channel=https://t.me/inaisi
+#!date=2026-11-11 21:17:23
+#############################################
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/portal-xunyou\.qingcdn\.com\/api\/v\d\/ios\/ads\//i then reject(200)
+request if ${url} ~= /^https?:\/\/portal-xunyou\.qingcdn\.com\/api\/v\d\/ios\/configs\/(?>splash_ad|ad_urls)/i then reject(200)
+
+
+[MITM]
+hostname = portal-xunyou.qingcdn.com
