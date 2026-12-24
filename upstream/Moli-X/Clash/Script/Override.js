@@ -1,5 +1,5 @@
 // 参考 Verge Rev 示例 Script 配置
-// 原链接:https://github.com/Repcz/Tool/raw/X/Clash/Meta/Override.js
+// 原链接:https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Meta/Override.js
 // Clash Verge Rev (Version ≥ 17.2) & Mihomo-Party (Version ≥ 0.5.8)
 //
 // 最后更新时间: 2024-09-08 
@@ -269,79 +269,79 @@ function main(config) {
     "Google": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/Google.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/Google.list",
       "path": "./Ruleset/Google.list"
     },
     "YouTube": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/YouTube.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/YouTube.list",
       "path": "./Ruleset/YouTube.list"
     },
     "Telegram": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/Telegram.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/Telegram.list",
       "path": "./Ruleset/Telegram.list"
     },
     "Steam": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/Steam.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/Steam.list",
       "path": "./Ruleset/Steam.list"
     },
     "AI": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/AI.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/AI.list",
       "path": "./Ruleset/AI.list"
     },
     "Spotify": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/Spotify.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/Spotify.list",
       "path": "./Ruleset/Spotify.list"
     },
     "PrimeVideo": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/PrimeVideo.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/PrimeVideo.list",
       "path": "./Ruleset/PrimeVideo.list"
     },
     "OneDrive": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/OneDrive.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/OneDrive.list",
       "path": "./Ruleset/OneDrive.list"
     },
     "Github": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/Github.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/Github.list",
       "path": "./Ruleset/Github.list"
     },
     "Microsoft": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/Microsoft.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/Microsoft.list",
       "path": "./Ruleset/Microsoft.list"
     },
     "Lan": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/Lan.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/Lan.list",
       "path": "./Ruleset/Lan.list"
     },
     "ProxyGFW": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/ProxyGFW.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/ProxyGFW.list",
       "path": "./Ruleset/ProxyGFW.list"
     },
     "China": {
       ...ruleProviderText,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/Clash/Rules/ChinaDomain.list",
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Clash/Rules/ChinaDomain.list",
       "path": "./Ruleset/China.list"
     }
   };

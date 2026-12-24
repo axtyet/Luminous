@@ -1,0 +1,26 @@
+#!name=宝宝树孕育去广告
+#!desc=过滤宝宝树孕育广告
+#!openUrl=https://apps.apple.com/app/id523063187
+#!author=RuCu6[https://github.com/RuCu6]
+#!tag=去广告
+#!system=
+#!system_version=
+#!loon_version=3.5.1(998)
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BabyTree.png
+#!date=2026-10-02 13:57:49
+
+[Rule]
+URL-REGEX, "^http:\/\/go\.babytree\.com\/go_pregnancy\/api\/(index_activity\/get_app_index_activity|sign\/sign_h_5)\?", REJECT-DICT
+URL-REGEX, "^http:\/\/go\.babytree\.com\/go_search\/api\/mobile_search_new\/get_multi_search_default_keywords\?", REJECT-DICT
+URL-REGEX, "^http:\/\/m\.meitun\.com\/newapi\/router\/topic\/hometptf\/feedRecommend", REJECT-DICT
+URL-REGEX, "^http:\/\/pic08\.babytreeimg\.com\/knowledge\/2022\/0923\/\w+", REJECT
+URL-REGEX, "^http:\/\/plough\.babytree\.com\/plough\.do", REJECT-DICT
+
+[Script]
+response if ${url} ~= /^http:\/\/api\.babytree\.com\/bafconfigcenter_intf\/config\/get\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/BabyTree/BabyTree_remove_ads.js") with tag="调整整体配置", requires_body=true
+response if ${url} ~= /^http:\/\/go\.babytree\.com\/go_pregnancy\/api\/(app_index\/get_app_tab|cms_column\/get_column_list|feeds\/get_index_feeds_list|user\/get_user_info)\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/BabyTree/BabyTree_remove_ads.js") with tag="移除各页面推广", requires_body=true
+response if ${url} ~= /^http:\/\/go\.babytree\.com\/go_search\/api\/mobile_search_new\/search_index/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/BabyTree/BabyTree_remove_ads.js") with tag="移除搜索列表推广", requires_body=true
+
+[MitM]
+hostname=api.babytree.com, go.babytree.com

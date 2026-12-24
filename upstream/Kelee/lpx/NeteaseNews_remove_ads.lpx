@@ -1,0 +1,34 @@
+#!name=网易新闻去广告
+#!desc=移除开屏广告、置顶新闻、热搜列表和搜索栏填充词。
+#!openUrl=https://apps.apple.com/app/id425349261
+#!author=RuCu6[https://github.com/RuCu6]
+#!tag=去广告
+#!system=
+#!system_version=
+#!loon_version=3.5.1(998)
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NeteaseNews.png
+#!date=2026-10-02 13:57:49
+
+[Rule]
+DOMAIN, nex.163.com, DIRECT
+DOMAIN, gw.m.163.com, DIRECT
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/interface\.music\.163\.com\/eapi\/ad/i then reject(404)
+request if ${url} ~= /^https?:\/\/c\.m\.163\.com\/nc\/gl\//i then reject(404)
+request if ${url} ~= /^https?:\/\/client\.mail\.163\.com\/apptrack\/confinfo\/searchMultiAds/i then reject(404)
+request if ${url} ~= /^https?:\/\/g1\.163\.com\/madfeedback/i then reject(404)
+request if ${url} ~= /^https?:\/\/interface\.music\.163\.com\/eapi\/ad\//i then reject(404)
+request if ${url} ~= /^https?:\/\/support\.you\.163\.com\/xhr\/boot\/getBootMedia\.json/i then reject(404)
+request if ${url} ~= /^https?:\/\/interface3?\.music\.163\.com\/eapi\/(ad|abtest|sp|hot|store|search\/(specialkeyword|defaultkeyword|hot))/i then reject(404)
+
+[Script]
+response if ${url} ~= /^https:\/\/nex\.163\.com\/q/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
+
+response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/nc\/api\/v1\/feed\/dynamic\/headline-list\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
+
+response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/nc\/api\/v1\/search\/hot-word/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
+
+[MitM]
+hostname=nex.163.com, interface.music.163.com, c.m.163.com, client.mail.163.com, g1.163.com, support.you.163.com, interface3?.music.163.com, gw.m.163.com

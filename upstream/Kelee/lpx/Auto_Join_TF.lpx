@@ -1,0 +1,27 @@
+#!name=自动加入TestFlight
+#!desc=自动监控TestFlight名额，一旦有新的名额即刻加入。
+#!openUrl=https://apps.apple.com/app/id899247664
+#!author=奶思[https://github.com/fmz200], DecoAri[https://github.com/DecoAri], xream[https://github.com/xream]
+#!tag=定时任务
+#!system=
+#!system_version=
+#!loon_version=3.5.1(998)
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TestFlight.png
+#!input=App_ID
+#!date=2026-10-02 13:57:49
+
+[Argument]
+CaptureAccountToken=switch, false, true, tag=捕获账号令牌, desc=此开关控制插件是否捕获账户令牌 
+RunTask=switch, "false", "true", tag=自动加入TF, desc=此开关控制是否启动定时任务
+RunMonitor=switch, "true", "false", tag=监控TF位置, desc=此开关控制是否启动定时任务
+TaskCron=input, "0 0/2 * * * ?", tag=加入TF定时参数, desc=这里需要输入符合CRON表达式的参数
+TaskMonitor=input, "0 * * * * ?", tag=监控TF定时参数, desc=这里需要输入符合CRON表达式的参数
+
+[Rule]
+DOMAIN, testflight.apple.com, PROXY
+
+[Script]
+request if ${url} ~= /^https?:\/\/testflight\.apple\.com\/v3\/accounts\/.*\/apps$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/TestFlight/CaptureAccountToken.js") with enable=${CaptureAccountToken}, tag="获取账号令牌"
+cron ${TaskCron} then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/TestFlight/AutoJoinTF.js") with enable=${RunTask}, tag="自动加入TF", timeout=600
+cron ${TaskMonitor} then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/TestFlight/AutoMonitorTF.js") with enable=${RunMonitor}, tag="监控TF位置", timeout=30

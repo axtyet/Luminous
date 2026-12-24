@@ -1,0 +1,27 @@
+#!name=美颜相机去广告
+#!desc=移除开屏广告、应用内弹窗，精简首页和我的页面。
+#!openUrl=https://apps.apple.com/app/id592331499
+#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!tag=去广告
+#!system=
+#!system_version=
+#!loon_version=3.5.1(998)
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MeituMYXJ.png
+#!date=2026-10-02 13:57:49
+
+[Rule]
+DOMAIN, adui.tg.meitu.com, REJECT
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/api\.meiyan\.com\/operation\/home_banner\.json\?/i then reject_dict(200)
+
+request if ${url} ~= /^https:\/\/api\.meiyan\.com\/vip\/permission_update_popup\.json\?/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/api\.meiyan\.com\/operation\/get_config\.json\?/i then response.json.delete(["response.time_limit", "response.bubble", "response.person_center"])
+response if ${url} ~= /^https:\/\/api\.meiyan\.com\/operation\/get_config\.json\?/i then response.json.replace(["response.function_pop.meiyan_style.is_pop", "response.onoff.vip_half_window_exit_remain_popup.open", "response.onoff.vip_home_exit_remain_popup"], [false, 0, 0])
+
+[Script]
+response if ${url} ~= /^https:\/\/api\.meiyan\.com\/operation\/home\.json\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/MeituMYXJ/MeituMYXJ_remove_ads.js") with tag="精简首页功能栏目并移除美颜推荐", requires_body=true
+
+[MitM]
+hostname=api.meiyan.com

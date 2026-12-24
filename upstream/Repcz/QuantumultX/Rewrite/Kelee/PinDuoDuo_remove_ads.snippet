@@ -39,4 +39,4 @@ hostname = api.pinduoduo.com, m.pinduoduo.net
 (?i)^https://api\.pinduoduo\.com/order/ url jsonjq-response-body 'delpaths([["marketing_banner_vo"]])'
 (?i)^https://api\.pinduoduo\.com/order/ url jsonjq-response-body 'delpaths([["shipping","banner_above_recommend"]])'
 (?i)^https://api\.pinduoduo\.com/api/aristotle/order_list_v4\? url jsonjq-response-body '.orders |= map(.order_buttons |= map(del(.order_growth_tip)))'
-(?i)^https://m\.pinduoduo\.net/mdkd/package\?from_app_scan url script-response-body https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Script/PinDuoDuo/PinDuoDuo_remove_ads.js
+(?i)^https://m\.pinduoduo\.net/mdkd/package\?from_app_scan url script-response-body https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Loon/Script/PinDuoDuo/PinDuoDuo_remove_ads.js

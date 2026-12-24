@@ -237,112 +237,112 @@ function main(config) {
     "Direct": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Direct.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Direct.list"
     },
     "Lan": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Lan.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Lan.list"
     },
     "Reject": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Reject.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Reject.list"
     },
     "AppleProxy": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/AppleServers.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/AppleServers.list"
     },
     "Microsoft": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Microsoft.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Microsoft.list"
     },
     "Github": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Github.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Github.list"
     },
     "Google": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Google.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Google.list"
     },
     "Telegram": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Telegram.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Telegram.list"
     },
     "Twitter": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Twitter.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Twitter.list"
     },
     "Facebook": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Facebook.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Facebook.list"
     },
     "Steam": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Steam.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Steam.list"
     },
     "Epic": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Epic.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Epic.list"
     },
     "AI": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/AI.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/AI.list"
     },
     "Emby": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Emby.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Emby.list"
     },
     "Spotify": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Spotify.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Spotify.list"
     },
     "Bahamut": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Bahamut.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Bahamut.list"
     },
     "Netflix": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Netflix.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Netflix.list"
     },
     "Disney": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Disney.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Disney.list"
     },
     "PrimeVideo": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/PrimeVideo.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/PrimeVideo.list"
     },
     "HBO": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/HBO.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/HBO.list"
     },
     "TikTok": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/TikTok.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/TikTok.list"
     },
     "Proxy": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Proxy.list"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Proxy.list"
     }
   };
 

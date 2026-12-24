@@ -10,7 +10,7 @@
 |  | 毒奶 | [full.conf](https://raw.githubusercontent.com/limbopro/Profiles4limbo/main/full.conf) |
 |  | 耳东橙 | [QuantumultX_EDC-Lazy.conf](https://raw.githubusercontent.com/erdongchanyo/Rules/main/Quantumult%20X/LazyConf/QuantumultX_EDC-Lazy.conf) |
 |  | 烧烤哥 | [QuanX.conf](https://raw.githubusercontent.com/Tartarus2014/QuantumultX-Script/main/QuanX.conf) |
-|  | Lucy | [QuantumultX.conf](https://raw.githubusercontent.com/Repcz/Tool/X/QuantumultX/QuantumultX.conf) |
+|  | Lucy | [QuantumultX.conf](https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/QuantumultX/QuantumultX.conf) |
 |  | 彭于晏 | [py.conf](https://raw.githubusercontent.com/89996462/Quantumult-X/main/py.conf) |
 |  | Shawn | [QuantumultX_Profiles.conf](https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/KOP-XIAO/QuantumultX_Profiles.conf) |
 |  | GeQ1an | [QuantumultX.conf](https://raw.githubusercontent.com/GeQ1an/Rules/master/QuantumultX/QuantumultX.conf) |

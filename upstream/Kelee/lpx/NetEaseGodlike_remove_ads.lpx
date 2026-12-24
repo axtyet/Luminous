@@ -1,0 +1,29 @@
+#!name=网易大神去广告
+#!desc=移除开屏广告，精简大量冗余的配置文件，精简我的页面。
+#!openUrl=https://apps.apple.com/app/id1359055423
+#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!tag=去广告
+#!system=
+#!system_version=
+#!loon_version=3.5.1(998)
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NetEaseGodlike.png
+#!date=2026-10-02 13:57:49
+
+[Rewrite]
+
+
+
+
+
+
+
+
+
+request if ${url} ~= /^https:\/\/god\.gameyw\.netease\.com\/v\d\/ad/i then reject(404)
+
+[Script]
+response if ${url} ~= /^https:\/\/app-conf\.ds\.163\.com\/v1\/app\/base\/conf\/static\/start-config\?os=ios/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/NetEaseGodlike/NetEaseGodlike_remove_ads.js") with tag="网易大神去广告", timeout=10, requires_body=true
+
+[MitM]
+hostname=god.gameyw.netease.com, app-conf.ds.163.com

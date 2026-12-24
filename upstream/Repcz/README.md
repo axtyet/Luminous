@@ -31,7 +31,7 @@
 
 ```ini
 # Surge 示例
-RULE-SET,https://github.com/Repcz/Tool/raw/X/Surge/Rules/Netflix.list,国际媒体
+RULE-SET,https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Surge/Rules/Netflix.list,国际媒体
 ```
 
 ```yaml
@@ -41,7 +41,7 @@ rule-providers:
     type: http
     behavior: classical
     format: text
-    url: https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Netflix.list
+    url: https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/mihomo/Rules/Netflix.list
     interval: 86400
 ```
 
@@ -49,7 +49,7 @@ rule-providers:
 # Egern 示例
 rules:
   - rule_set:
-      match: https://github.com/Repcz/Tool/raw/X/Egern/Rules/Netflix.yaml
+      match: https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/Egern/Rules/Netflix.yaml
     policy: 国际媒体
 ```
 
@@ -61,7 +61,7 @@ rules:
       "tag": "netflix",
       "type": "remote",
       "format": "binary",
-      "url": "https://github.com/Repcz/Tool/raw/X/sing-box/Rules/Netflix.srs"
+      "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/sing-box/Rules/Netflix.srs"
     }
   ]
 }
@@ -85,7 +85,7 @@ rules:
               "ChinaDomain", "ChinaIP"
           ],
           "type": "remote", "format": "binary",
-          "url": "https://github.com/Repcz/Tool/raw/X/sing-box/Rules/{tag}.srs"
+          "url": "https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Repcz/sing-box/Rules/{tag}.srs"
       }
   ]
 }

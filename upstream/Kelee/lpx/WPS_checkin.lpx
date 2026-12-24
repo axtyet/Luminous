@@ -1,0 +1,27 @@
+#!name=WPS每日签到
+#!desc=WPS每日签到并兑换会员，需要进入此插件的主页链接，阅读使用说明操作。
+#!openUrl=https://apps.apple.com/app/id599852710
+#!author=小白脸
+#!tag=签到
+#!system=
+#!system_version=
+#!loon_version=3.5.1(998)
+#!homepage=https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/WPS/README.md
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WPS.png
+#!date=2026-10-02 13:57:49
+
+[Argument]
+CaptureCookie=switch, false, true, tag=捕获Cookie, desc=此开关控制插件是否捕获Cookie
+AK=input, "", tag=百度API Key, desc=这里需要输入有效的百度API Key
+SK=input, "", tag=百度Secret Key, desc=这里需要输入有效的百度Secret Key
+DAY=input, "1", tag=兑换天数, desc=每日签到时自动兑换的天数，可不做更改。
+MAX_RETRIES=input, "5", tag=失败重试次数, desc=仅允许填写阿拉伯数字
+CRONEXP=input, "0 8 * * *", tag=定时参数, desc=这里需要输入符合CRON表达式的参数
+
+[Script]
+request if ${url} ~= /^https:\/\/moapi\.wps\.cn\/app\/ios\/v1\/app$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/WPS/WPS_checkin.js") with enable=${CaptureCookie}, tag="捕获Cookie", requires_body=true
+
+cron ${CRONEXP} then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/WPS/WPS_checkin.js", {${AK}, ${SK}, ${MAX_RETRIES}}) with tag="WPS每日签到", timeout=120
+
+[MitM]
+hostname=moapi.wps.cn
