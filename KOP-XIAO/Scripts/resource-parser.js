@@ -1,5 +1,5 @@
 /** 
-☑️ 资源解析器 ©𝐒𝐡𝐚𝐰𝐧  ⟦2026-12-23 19:04⟧
+☑️ 资源解析器 ©𝐒𝐡𝐚𝐰𝐧  ⟦2026-12-24 10:27⟧
 ----------------------------------------------------------
 🛠 发现 𝐁𝐔𝐆 请反馈: https://t.me/ShawnKOP_Parser_Bot
 ⛳️ 关注 🆃🅶 相关频道: https://t.me/QuanX_API
@@ -52,7 +52,7 @@
   ❖ sort=IEPL<IPLC<BGP , 靠后排序
 ⦿ info=1, 开启通知提示机场 ✈️ 流量信息(如有提供);
   ❖ SIP008 订阅的已用和剩余流量可随解析结果回传，也可用 info=1 查看
-⦿ flow=2022-06-02:1000:54, 订阅到期时间:总流量:已用流量
+⦿ flow=2022-06-02:1000:54, 到期日:总流量:已用量（GB）。无流量响应头时自动读取信息节点，无需填写。
 ⦿ 占位符，可用于 rename/replace 等操作
   ❖ $type0～$type8 用于插入节点类型标签，支持 HY2 和 MIERU。$type 与 $type8 同义
     ∎ rename=@|$type2
@@ -308,7 +308,7 @@ $parser.hashSchema = function () {
               description: "用 info 显示有效流量数据，可并入解析通知。",
               onValue: "1", offValue: "" },
             { type: "text", key: "flow", label: "手填流量",
-              description: "flow 可只填到期日，或填写 到期日:总量:已用量。用 info 查看摘要，流量单位为 GB。",
+              description: "无流量响应头时自动读取信息节点。flow 可填到期日或 到期日:总量:已用量（GB）。",
               placeholder: "2027-06-30:1000:54" }
           ]) },
         { type: "group", title: "⚙️ 高级设置",
@@ -443,7 +443,7 @@ $parser.hashToUI = function (hash) {
       return;
     }
     if (k in values) return;
-    if ((k === "type" && raw === "X") || (k === "flow" && Number(raw) === 1)) {
+    if ((k === "type" && raw === "X") || (k === "flow" && /^[01]+$/.test(raw) && Number(raw) <= 1)) {
       // 预置诊断值只在原始链接里保留。dbg 未声明，已由同一透传机制处理。
       values[k] = undefined;
       unknown.push(p);
@@ -706,7 +706,6 @@ if (!ValidPolicy(Ppolicy)) assignmentError ||= "policy 参数无效，请检查�
 var Ppolicyset = CompileAssignments("pset", "")
 var certKey = [...resourceParams.keys()].find(key => key === "cert" || key === "tls-verification")
 var Pcert0 = resourceParams.get(certKey)
-var Psort0 = resourceParams.get("sort") ?? 0
 var PsortX = resourceParams.get("sortx") ?? 0
 var PTls13 = resourceParams.get("tls13") ?? 0
 var notificationOption = resourceParams.get("ntf")
@@ -738,9 +737,24 @@ var PUOT = version >= 665 ? resourceParams.get("uot") ?? "" : ""
 var PcheckU = DecodeParameter(resourceParams.get("checkurl") ?? "")
 typeQ = PRelay != "" ? "server" : typeQ
 const nodeTarget = /^(?:server|uri|unsupported)$/i.test(typeQ)
+function ResourcePattern(key, pattern, flags = "i") {
+  if (!pattern) return null
+  try { return new RegExp(pattern, flags) }
+  catch (error) {
+    assignmentError ||= key + (key == "regex" || key == "regout" ? " 筛选" : " ") + "正则无效，请检查参数。"
+    return null
+  }
+}
+Preg = ResourcePattern("regex", Preg)
+Pregout = ResourcePattern("regout", Pregout)
+Pregdel = nodeTarget && ResourcePattern("delreg", Pregdel, "gmi")
+var Psort0 = nodeTarget ? DecodeParameter(resourceParams.get("sort") ?? "") : ""
+var sortReverse = Psort0.includes("<")
+var sortPatterns = nodeTarget && Psort0 && !["0","1","-1","x"].includes(Psort0) ?
+  Psort0.split(sortReverse ? "<" : ">").map(term => ResourcePattern("sort", term || "(?:)")) : null
 var typec = ""
 var clashRouting, hostsRows, outboundFormat
-var Pflow = resourceParams.get("flow") ?? 0
+var Pflow = resourceParams.get("flow") || ""
 var PProfile = resourceParams.get("profile") ?? 0
 var Palpn = nodeTarget && version >= 712 ? ALPNValue(DecodeParameter(resourceParams.get("alpn") ?? "")) : ""
 var Pobfs = version >= 770 ? resourceParams.get("obfs") ?? "" : ""
@@ -816,7 +830,7 @@ function TLSWebSocketHost(sni, host) {
   return sni || host
 }
 
-function VLESSWebSocketTLS(sni, host, verification, override, source) {
+function ShareWebSocketTLS(sni, host, verification, override, source, protocol) {
   sni = TLSHostValue(sni)
   host = TLSHostValue(host)
   if (!sni || !host || sni.toLowerCase() == host.toLowerCase()) return {host: sni || host, verification}
@@ -829,7 +843,7 @@ function VLESSWebSocketTLS(sni, host, verification, override, source) {
         sni.includes(".") && NodeHostname(sni)) {
       verification = TLSCertDomainValue(sni) || verification
     }
-    source.tlsAdjustment ??= {protocol: "vless",
+    source.tlsAdjustment ??= {protocol,
       reason: "已按来源 WebSocket Host 导入，Quantumult X 同时用该域名发起 TLS 握手"}
   }
   return {host, verification}
@@ -862,7 +876,7 @@ const nodeProtocolLabels = {
   ssd: "SSD", http: "HTTP", https: "HTTPS", socks: "SOCKS", socks5: "SOCKS5", ssocks: "SOCKS"
 }
 const nodeSkipped = new Map()
-const nodeTLSAdjustments = []
+const nodeOutputSources = []
 const preparedNodeSources = []
 const noticeExampleLimit = 3
 const noticeDetailNumbers = ["1️⃣", "2️⃣", "3️⃣"]
@@ -880,7 +894,7 @@ if (nodeTarget && !useLinkParameters && (resourceParams.get("sfilter") || resour
 const nodeCounts = {filtered: 0, duplicates: 0, renamed: 0, unnamed: 0, emptyList: false}
 const noticeSeparator = " | "
 const unsupportedProtocolMessage = "Quantumult X 版本暂未支持此协议"
-var nodeFlow = ""
+var nodeFlow = "", headerFlow = ""
 
 function ProfileSelection() {
   return PProfile == 0 ? "111" : PProfile == 1 ? "001" : PProfile == 8 ? "010" :
@@ -1081,13 +1095,26 @@ function LoonRemoteDetails(action) {
 //{bytes_used: 1073741824, bytes_remaining: 2147483648, expire_date: 1653193966}}
 var Finfo={}
 var manualFlowSummary = ""
-if (Pflow && Pflow != 1) {
-  var flowValues = Pflow.split(":")
-  var flowDate = Date.parse(flowValues[0]) / 1000
-  var flowTotal = Number(flowValues[1] || 0) * 1024 ** 3
-  var flowUsed = Number(flowValues[2] || 0) * 1024 ** 3
-  if (Number.isFinite(flowDate) && Number.isFinite(flowTotal) && Number.isFinite(flowUsed) && flowTotal >= 0 && flowUsed >= 0) {
-    Finfo = {bytes_used: flowUsed, bytes_remaining: flowTotal ? Math.max(0, flowTotal - flowUsed) : 1, expire_date: flowDate}
+// 手填值与信息节点共用同一套字节计算。未知字段不填占位数。
+function FlowInfo(used, remaining, total, expiry) {
+  var result = {}
+  if (Number.isSafeInteger(total) && total >= 0) {
+    if (used === undefined && remaining <= total) used = total - remaining
+    if (remaining === undefined && used >= 0) remaining = Math.max(0, total - used)
+  }
+  if (Number.isSafeInteger(used) && used >= 0) result.bytes_used = used
+  if (Number.isSafeInteger(remaining) && remaining >= 0) result.bytes_remaining = remaining
+  if (Number.isSafeInteger(expiry) && expiry > 0) result.expire_date = expiry
+  return result
+}
+
+var flowValues = /^(\d{4}-\d\d-\d\d)(?::(\d+(?:\.\d+)?)(?::(\d+(?:\.\d+)?))?)?$/.exec(Pflow.replace(/%3a/ig, ":"))
+if (flowValues) {
+  var flowDate = FlowExpiry(flowValues[1])
+  var flowTotal = flowValues[2] === undefined ? undefined : Math.round(Number(flowValues[2]) * 1024 ** 3)
+  var flowUsed = flowTotal === undefined ? undefined : Math.round(Number(flowValues[3] || 0) * 1024 ** 3)
+  if (flowDate > 0 && (flowTotal === undefined || Number.isSafeInteger(flowTotal) && Number.isSafeInteger(flowUsed))) {
+    Finfo = FlowInfo(flowUsed, undefined, flowTotal, flowDate)
     if (Pinfo) manualFlowSummary = FlowSummary(flowTotal, flowUsed, flowDate)
   }
 }
@@ -1105,8 +1132,7 @@ function Rocket_flow(info) {
   var quota = total ? Number(total[1]) * bytes : NaN
   var date = expiry ? FlowExpiry(expiry[1]) : NaN
   if (Number.isFinite(used) && Number.isFinite(quota)) {
-    Finfo = {bytes_used: used, bytes_remaining: quota ? Math.max(0, quota - used) : 1}
-    if (Number.isFinite(date)) Finfo.expire_date = date
+    Finfo = FlowInfo(Math.round(used), undefined, Math.round(quota), date)
     manualFlowSummary = ""
   }
   if (Pinfo && !nodeFlow) nodeFlow = FlowSummary(quota, used, date)
@@ -1207,7 +1233,10 @@ function FailResource(reason) {
 }
 
 function Parser() {
-  if (Pinfo && nodeTarget) nodeFlow = SubFlow()
+  if (nodeTarget && subinfo) {
+    headerFlow = SubFlow()
+    if (Pinfo) nodeFlow = headerFlow
+  }
   var parameterError = assignmentError || (invalidParameter ? "资源参数编码无效，请检查百分号转义。" :
     invalidUserAgent ? "自定义 User-Agent 不能包含换行或控制字符。" :
     Palpn === null ? "ALPN 格式无效，请填写 h2、http/1.1 或有效的十六进制。" : "")
@@ -1373,17 +1402,30 @@ function ReadTailPolicies(text) {
   tailBuiltin = ![...localNames].some(name => /^tailscale$/i.test(name)) &&
     !/^\s*\[(?:filter_local|policy|server_local)\]/im.test(text) &&
     (/^[ \t]*\[rule\][ \t]*\r?$/im.test(text) ||
-     !sections && /^(?:[ \t]*\{#.*?#\})?[ \t]*(?:domain(?:-[\w-]+)?|ip-cidr6?|geoip|final|rule-set)[ \t]*,/im.test(text))
+     !sections && /^(?:[ \t]*\{#.*?#\})?[ \t]*(?:domain(?:-[\w-]+)?|ip-cidr6|rule-set)[ \t]*,/im.test(text))
 }
 
 // 只处理成员明确且全部为 Tailscale 的静态组，动态来源和混合组保留原名。
 function AddStaticTailGroups(groups) {
   if (!tailPolicies.size) return
+  // 由已知出口向父组传播，循环、未知成员和动态组不会满足全部依赖。
+  var parents = new Map(), queue = [...tailPolicies]
   for (var group of groups) {
-    if (typeof group?.name == "string" && Array.isArray(group.proxies) && group.proxies.length &&
-        !group.use && !group["use-url"] && !group["include-all"] && !group["include-all-proxies"] &&
-        !group["include-all-providers"] && group.proxies.every(name => tailPolicies.has(name)))
-      tailPolicies.add(group.name)
+    if (typeof group?.name != "string" || !Array.isArray(group.proxies) || !group.proxies.length ||
+        group.use || group["use-url"] || group["include-all"] || group["include-all-proxies"] ||
+        group["include-all-providers"] || group["policy-regex-filter"] || group["include-other-group"]) continue
+    var pending = {name: group.name, left: group.proxies.length}
+    for (var member of group.proxies) {
+      if (!parents.has(member)) parents.set(member, [])
+      parents.get(member).push(pending)
+    }
+  }
+  for (var i = 0; i < queue.length; i++) {
+    for (var parent of parents.get(queue[i]) || []) {
+      if (--parent.left || tailPolicies.has(parent.name)) continue
+      tailPolicies.add(parent.name)
+      queue.push(parent.name)
+    }
   }
 }
 
@@ -1421,7 +1463,7 @@ function TailPolicy(name) {
 // 按替换、筛选后的策略判断，不改变域名、IP、普通出口或用户指定的策略。
 function FilterTailPolicies(rows, report) {
   if (Ppolicy || !tailBuiltin && !tailPolicies.size) return rows
-  var missing = !!report.tailSkipped
+  var missing = false
   return rows.filter(row => {
     var body = RuleNoteBody(row)
     if (!/^(?:host(?:-suffix|-keyword|-wildcard)?|ip6?-cidr|ip-asn|geoip|user-agent|final)\s*,/i.test(body)) return true
@@ -1446,23 +1488,15 @@ function TailscaleSetup() {
 // 只在筛选和重命名前判断整份订阅。信息条目可能复用可连接的线路，不删除。
 function IsSubscriptionInfoNode(row) {
   var name = NodeTagParts(row)[1].trim().replace(/^[^\p{L}\p{N}]+/u, "")
-  return /^(?:电报群|電報群|防失联页|防失聯頁|TG群|Telegram\s*(?:群|Group))\s*[:：|｜-]?\s*(?:https?:\/\/|t\.me\/|@)\S+/i.test(name) ||
-    /^(?:剩余流量|剩餘流量|流量剩余|流量剩餘)\s*[:：]?\s*\d+(?:\.\d+)?\s*[KMGT]?i?B\b/i.test(name) ||
-    /^(?:到期时间|到期時間|过期时间|過期時間|有效期至|套餐到期)\s*[:：]?\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(name) ||
-    /^(?:距离下次重置|距離下次重置|流量重置|重置剩余)\s*[:：]?\s*\d+\s*天/.test(name)
+  return /^(?:电报群|電報群|防失联页|防失聯頁|TG群|Telegram\s*(?:群|Group)|官[网網]|备用链接|備用連結|訂閱更新|订阅更新|用[户戶][后後]台|website|dashboard)\s*[:：|｜-]?\s*(?:https?:\/\/|t\.me\/|@)\S+$/i.test(name) ||
+    !!FlowTagFields(name) ||
+    /^(?:流量重置(?:日期|时间|時間)?|下次重置|reset\s+date)\s*[:：]?\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/i.test(name) ||
+    /^(?:(?:距[离離]下次重置(?:剩[余餘])?|流量重置|重置剩[余餘])\s*[:：]?\s*\d+\s*天|(?:traffic\s+)?resets?\s+in\s+\d+\s+days?)$/i.test(name)
 }
 
 function RequestNodeUARetry(body) {
   if (!autoRetryEligible || body === undefined) return false
   if (body && (/^\[\s*\]$/.test(body) || body.split("\n").every(IsRuleMetadata))) return false
-  // 没有节点时，筛选正则尚未编译。
-  try {
-    if (Preg) new RegExp(Preg, "i")
-    if (Pregout) new RegExp(Pregout, "i")
-  } catch (err) {
-    return false
-  }
-
   var message = body.slice(0, 4096)
   if (message.startsWith("{") && message.length === body.length) {
     try {
@@ -1557,17 +1591,14 @@ function ResourceParse(body, routingRules) {
     flag = 3
     var sourceRows = routingRules ? V2rayNRuleRows(routingRules, ruleReport) :
       clashRouting ? ClashRoutingRows(clashRouting, ruleReport) : hostsRows || FilterResourceRows(content0)
-    if (!clashRouting && (tailBuiltin || tailPolicies.size)) sourceRows = sourceRows.filter(row => !TailRuleSet(row, ruleReport))
+    if (!clashRouting && (tailBuiltin || tailPolicies.size)) sourceRows = sourceRows.map(row => TailRuleSet(row, ruleReport) ? null : row)
     if (typec == "filter-shadowrocket") sourceRows = ShadowrocketRuleSets(sourceRows, ruleReport)
     var sourceName = link0.split(/[?#]/, 1)[0].replace(/^https?:\/\/[^/]+/i, "").split("/").pop()
     if (!routingRules && (typec == "filter-loon" || IsLoonPlugin() || /\.lsr(?:[?#]|$)/i.test(link0) ||
         !/\.[a-z0-9]+$/i.test(sourceName) && /^[ \t]*(?:\{#[^\n]*?#\}[ \t]*)?OR[ \t]*,/im.test(content0))) {
-      sourceRows = sourceRows.flatMap(row => LoonDomainOR(row) || [row])
+      sourceRows = sourceRows.flatMap(row => row && LoonDomainOR(row) || [row])
     }
     total = Rule_Handle(sourceRows, Pout0, Pin0, ruleReport)
-    // 配置缺少有效前置条件时避免放大兜底策略的作用范围。
-    if (clashRouting && ruleReport.failures.groups.some(group => !group.compatibility))
-      total = total.filter(row => !/^-?final\s*,/i.test(RuleNoteBody(row)))
     if (Preg || Pregout) {
       var active = total.filter(row => !RuleNoteBody(row).startsWith("-")).length
       total = FilterRuleRegex(total)
@@ -1606,8 +1637,8 @@ function ResourceParse(body, routingRules) {
   }
 
   if (flag == 1) {
-    var keptSources = nodeTLSAdjustments.length ? [] : undefined
-    var nodes = isQuanX(total.join("\n"), keptSources ? nodeTLSAdjustments : undefined, keptSources)
+    var keptSources = nodeOutputSources.length ? [] : undefined
+    var nodes = isQuanX(total.join("\n"), keptSources ? nodeOutputSources : undefined, keptSources)
     function filterNodes(predicate) {
       if (!keptSources) return nodes.filter(predicate)
       var nextSources = []
@@ -1619,38 +1650,31 @@ function ResourceParse(body, routingRules) {
       keptSources = nextSources
       return nextNodes
     }
-    if (Pinfo && !nodeFlow) nodeFlow = manualFlowSummary || FlowCheck(nodes)
     var converted = nodes.length
     if (hasTailscale && !converted && !PNS && !nodeIssues.length && !clashProviderEntries.size &&
         !loonRemote?.count && !loonRemote?.skipped) return TailscaleSetup()
-    if (autoRetryEligible && converted && !hasTailscale && !clashProviderEntries.size && !loonRemote?.count &&
-        !loonRemote?.skipped && nodes.every(IsSubscriptionInfoNode) && RequestNodeUARetry(body)) return ""
+    var infoOnly = (autoRetryEligible || inRetry && !PRelay && remoteResource && version >= 921) &&
+      converted && !hasTailscale && !clashProviderEntries.size && !loonRemote?.count &&
+      !loonRemote?.skipped && nodes.every(IsSubscriptionInfoNode)
+    if (infoOnly && RequestNodeUARetry(body)) return ""
+    // 只处理最终响应，在筛选、改名之前读取。手填和结构化来源优先。
+    if (typeQ == "server" && !PRelay && !headerFlow && !Object.keys(Finfo).length) {
+      var reported = NodeFlowInfo(nodes)
+      if (reported) Finfo = reported
+    }
+    if (Pinfo && !nodeFlow && reported !== null) nodeFlow = manualFlowSummary || FlowCheck(nodes)
     if (!hasTailscale && !converted && !PNS && !nodeCounts.emptyList && !clashProviderEntries.size && !loonRemote?.count &&
         RequestNodeUARetry(body)) return ""
-    if (nodes.length && (Pin0 || Pout0)) {
+    if (nodes.length && (Pin0 || Pout0 || Preg || Pregout)) {
       var includeName = CompileNodeKeywords(Pin0)
       var excludeName = CompileNodeKeywords(Pout0)
       nodes = filterNodes(node => {
-        var name = NodeTagParts(node)[1].toUpperCase()
-        return (!includeName || includeName(name)) && (!excludeName || !excludeName(name))
+        if (includeName || excludeName) {
+          var name = NodeTagParts(node)[1].toUpperCase()
+          if (includeName && !includeName(name) || excludeName && excludeName(name)) return false
+        }
+        return (!Preg || Preg.test(node)) && (!Pregout || !Pregout.test(node))
       })
-    }
-    var filterParameter = "regex"
-    try {
-      if (nodes.length && Preg) {
-        var include = new RegExp(Preg, "i")
-        nodes = filterNodes(node => include.test(node))
-      }
-      filterParameter = "regout"
-      if (nodes.length && Pregout) {
-        var exclude = new RegExp(Pregout, "i")
-        nodes = filterNodes(node => !exclude.test(node))
-      }
-    } catch (err) {
-      nodeCounts.filtered = converted - nodes.length
-      var reason = filterParameter + " 筛选正则无效，请检查参数。"
-      NotifyNodeResult(0, {failed: true, nextStep: reason})
-      return FailResource(reason)
     }
     if (nodes.length && Psfilter) {
       var scriptMask = FilterScript(nodes, Psfilter)
@@ -1663,7 +1687,7 @@ function ResourceParse(body, routingRules) {
     if (nodes.length) {
       if (Prrname) nodes = nodes.map(CompileRename(Prrname))
       if (Pregdel) {
-        var remove = new RegExp(Pregdel, "gmi")
+        var remove = Pregdel
         nodes = nodes.map(row => {
           var [head, name] = NodeTagParts(row)
           return head + name.replace(remove, "")
@@ -1693,9 +1717,6 @@ function ResourceParse(body, routingRules) {
 
     var nodeContent = !PRelay || Pcnt ? nodes.join("\n") : ""
     var output = PRelay ? relayRules.join("\n") : nodes.length ? Base64.encode(nodeContent) : ""
-    if (Pflow == 1 && nodes.length) {
-      Finfo = {bytes_used: 3073741824, bytes_remaining: 2147483648, expire_date: 1854193966}
-    }
     var allFiltered = converted > 0 && nodeCounts.filtered == converted
     var failure = ""
     if (!output && !allFiltered) {
@@ -1709,7 +1730,7 @@ function ResourceParse(body, routingRules) {
       }
     }
     NotifyNodeResult(nodes.length, {failed: !!failure, filteredOut: allFiltered,
-      nodeContent, adjustments: [...adjustmentGroups.values()]})
+      nodeContent, infoOnly: infoOnly && inRetry, adjustments: [...adjustmentGroups.values()]})
     return failure ? FailResource(failure) : output
   }
   // 说明先随规则完成转换和筛选，输出到不支持说明的客户端时才降级。
@@ -1796,7 +1817,7 @@ function NoticeFailureDetails(groups, skipped, limit) {
 }
 
 function NotifyNodeResult(kept, {failed = false, filteredOut = false, nextStep = "", nodeContent = "",
-    adjustments = [], relay = !!PRelay} = {}) {
+    adjustments = [], infoOnly = false, relay = !!PRelay} = {}) {
   var reasons = Array.from(nodeSkipped.values())
   var showSummary = Pntf0 == 1
   var showDetails = showSummary || Pcnt
@@ -1812,11 +1833,12 @@ function NotifyNodeResult(kept, {failed = false, filteredOut = false, nextStep =
   var showNodes = Pcnt && nodeContent != ""
   var emptyList = nodeCounts.emptyList && !PNS && !critical && !failed
   var hasResult = !failed && (kept > 0 || emptyList || filteredOut)
-  if (!ShouldNotifyResult(hasResult, PNS, critical, showNodes || !!nodeFlow || (Pcnt && filteredOut))) return
+  if (!ShouldNotifyResult(hasResult, PNS, critical || (infoOnly && kept && Pntf0 != 0), showNodes || !!nodeFlow || (Pcnt && filteredOut))) return
 
   var title
   if (kept) {
-    if (relay) title = PNS ? "⚠️ 已生成 " + kept + " 条代理链规则" : "✅ 代理链规则生成成功"
+    if (infoOnly) title = "⚠️ 仅导入 " + kept + " 条订阅信息"
+    else if (relay) title = PNS ? "⚠️ 已生成 " + kept + " 条代理链规则" : "✅ 代理链规则生成成功"
     else title = PNS ? "⚠️ 已导入 " + kept + " 条节点" : "✅ 节点导入成功"
   } else if (filteredOut) {
     title = (PNS ? "⚠️ " : "ℹ️ ") + (relay ? "筛选后无代理链规则" : "筛选后无节点")
@@ -1836,6 +1858,7 @@ function NotifyNodeResult(kept, {failed = false, filteredOut = false, nextStep =
   if (hostAdjusted) counts.push("连接调整 " + hostAdjusted + " 条")
 
   var details = []
+  if (infoOnly && kept) details.push("未识别到实际线路，已保留订阅信息。")
   if (nextStep) details.push(nextStep)
   else if (filteredOut) details.push("请检查节点筛选参数。")
   else if (!kept && !emptyList && !PNS && !providerCount && !issues.length && !loonRemote?.count && !loonRemote?.skipped) {
@@ -1885,8 +1908,7 @@ function FlowExpiry(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) == value ? date.getTime() / 1000 : NaN
 }
 
-function FlowSummary(total, used, expires) {
-  var details = []
+function FlowSummary(total, used, expires, details = []) {
   if (Number.isFinite(total) && Number.isFinite(used) && total > 0 && used >= 0) {
     var gb = 1024 ** 3
     details.push("已用 " + (used / gb).toFixed(2) + " / " + (total / gb).toFixed(2) + " GB")
@@ -1903,7 +1925,72 @@ function FlowSummary(total, used, expires) {
 }
 
 // 从流量信息节点的名称中仅提取可识别的容量和日期。
+function NodeFlowInfo(nodes) {
+  var values = {}, conflict = false
+  function add(key, value) {
+    if (!Number.isSafeInteger(value) || value < 0) { conflict = true; return }
+    if (key in values && values[key] != value) conflict = true
+    values[key] = value
+  }
+  for (var row of nodes) {
+    if (!/流量|剩[余餘]|[到过過]期|有效期|traffic|bandwidth|data|expir/i.test(row)) continue
+    var tag = NodeTagParts(row)[1]
+    var fields = FlowTagFields(tag)
+    if (fields) for (var [key,value] of fields) add(key,value)
+  }
+  var {used, remaining, total, expiry} = values
+  if (conflict || remaining > total || used > total ||
+      (used !== undefined && remaining !== undefined && total !== undefined &&
+       Math.abs(used + remaining - total) > 1)) return null
+  return FlowInfo(used, remaining, total, expiry)
+}
+
+function FlowTagFields(tag) {
+  if (!tag || tag.length > 256) return
+  var parts = tag.split(/[|｜;；]/)
+  var fields = []
+  for (var part of parts) {
+    var text = part.trim().replace(/^[^\p{L}\p{N}]+/u, "")
+    var date = /^(?:到期(?:时间|時間|日期)?|[过過]期(?:时间|時間|日期)|有效期至|套餐到期|订阅到期|訂閱到期|expires?(?:\s+(?:on|at|date))?|expiry(?:\s+date)?)\s*[:：]?\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T](\d\d?):(\d\d)(?::(\d\d))?)?$/i.exec(text)
+    if (date) {
+      var day = [date[1],date[2].padStart(2,"0"),date[3].padStart(2,"0")].join("-")
+      var expiry = FlowExpiry(day)
+      if (!Number.isFinite(expiry)) return
+      if (date[4]) {
+        if (+date[4] > 23 || +date[5] > 59 || +date[6] > 59) return
+        expiry = new Date(+date[1], +date[2]-1, +date[3], +date[4], +date[5], +(date[6] || 0)).getTime() / 1000
+      }
+      fields.push(["expiry",expiry])
+      continue
+    }
+    var capacity = /^(剩[余餘]流量|流量剩[余餘]|已用流量|流量已用|[总總]流量|套餐流量|流量[总總]量|(?:remaining|used|total)\s+(?:traffic|data|bandwidth)|(?:traffic|data|bandwidth)\s+(?:left|remaining|used))\s*[:：]?\s*(\d+(?:\.\d+)?)\s*([KMGT]i?B|B)(?:\s*\/\s*(\d+(?:\.\d+)?)\s*([KMGT]i?B|B))?$/i.exec(text)
+    if (!capacity) return
+    var key = /已用|used/i.test(capacity[1]) ? "used" : /剩|remaining|left/i.test(capacity[1]) ? "remaining" : "total"
+    if (key == "total" && capacity[4]) return
+    fields.push([key,FlowBytes(capacity[2],capacity[3])])
+    if (capacity[4]) fields.push(["total",FlowBytes(capacity[4],capacity[5])])
+  }
+  return fields
+}
+
+function FlowBytes(value, unit) {
+  return Math.round(Number(value) * 1024 ** "BKMGT".indexOf(unit[0].toUpperCase()))
+}
+
 function FlowCheck(nodes) {
+  var used = Finfo.bytes_used, left = Finfo.bytes_remaining
+  if (used !== undefined || left !== undefined || Finfo.expire_date) {
+    if (used + left > 0) return FlowSummary(used + left, used, Finfo.expire_date)
+    var amounts = []
+    function size(bytes) {
+      var unit = 0
+      while (bytes >= 1024 && unit < 4) { bytes /= 1024; unit++ }
+      return Number(bytes.toFixed(3)) + " " + ["B","KB","MB","GB","TB"][unit]
+    }
+    if (used !== undefined) amounts.push("已用 " + size(used))
+    if (left !== undefined) amounts.push("剩余 " + size(left))
+    return FlowSummary(undefined, undefined, Finfo.expire_date, amounts)
+  }
   var remaining = "", expires = ""
   for (var node of nodes) {
     var tag = node.match(/,\s*tag=(.*)$/)
@@ -2034,7 +2121,7 @@ function Type_Check(subs) {
     var RuleK = ["host,", "-suffix,", "domain,", "domain-regex,", "-keyword,", "ip-cidr,", "ip-cidr6,",  "geoip,", "user-agent,", "ip6-cidr,", "ip-asn", "and,", "or,", "not,"];
     var DomainK = ["domain-set,"]
     var QuanXK = ["shadowsocks=", "trojan=", "vmess=", "http=", "socks5=", "vless=","anytls=","wireguard=","tuic="];
-    var SurgeK = ["=ss,", "=vmess,", "=trojan,", "=http,", "=custom,", "=https,", "=shadowsocks", "=shadowsocksr", "=sock5", "=sock5-tls","=anytls","=wireguard,","=tuic,"];
+    var SurgeK = ["=ss,", "=vmess,", "=trojan,", "=http,", "=custom,", "=https,", "=shadowsocks", "=shadowsocksr", "=socks5,", "=socks5-tls,","=anytls","=wireguard,","=tuic,"];
     var flowClash = /^\s*\{/.test(subs) && /\b(?:proxies|proxy-providers|proxy-groups)\b/.test(subs) ? FlowMapKeys(subs.trimStart()) : undefined
     var clashDocument = flowClash ? flowClash.has("proxies") || flowClash.has("proxy-providers") :
       /^[ \t]*(?:proxy-providers|proxies|"(?:proxy-providers|proxies)"|'(?:proxy-providers|proxies)')[ \t]*:/m.test(subs)
@@ -2044,7 +2131,7 @@ function Type_Check(subs) {
     var RewriteK = [" url 302", " url 307", " url reject", " url script", " url req", " url res", " url echo", " url-and-header 302", " url-and-header 307", " url-and-header reject", " url-and-header script", " url-and-header req", " url-and-header res", " url-and-header echo", " url jsonjq", " url-and-header jsonjq"] // quantumult X 类型 rewrite
     var JsonJQK = [" response-body-json-jq ", " request-body-json-jq ", " response-body-json-del ", " response-body-json-replace ", " http-response-jq ", " http-request-jq "] // 需要转换成 QuanX jsonjq 的 rewrite
     // 新协议 URI 与旧节点共用订阅入口，逐条检查 build。
-    var SubK2 = ["ss://", "vmess://", "ssr://", "trojan://", "ssd://", "\nhttps://", "\nhttp://","socks://","ssocks://","vless://","anytls://","hysteria://","wireguard://","wg://","tuic://","hysteria2://","hy2://","mieru://","mierus://"];
+    var SubK2 = ["ss://", "vmess://", "ssr://", "trojan://", "ssd://", "\nhttps://", "\nhttp://","socks://","ssocks://","socks5://","socks5-tls://","vless://","anytls://","hysteria://","wireguard://","wg://","tuic://","hysteria2://","hy2://","mieru://","mierus://"];
     var ModuleK = ["[Script]", "[Rule]", "[URL Rewrite]", "[Body Rewrite]", "[Map Local]", "\nhttp-r", "script-path"]
     var QXProfile = ["[filter_local]","[filter_remote]","[server_local]","[server_remote]"]
     var html = "DOCTYPE html"
@@ -2056,6 +2143,11 @@ function Type_Check(subs) {
     const JsonJQCheck = (item) => (" " + subs.toLowerCase().replace(/\s+/g," ") + " ").indexOf(item) != -1;
     const ProfileCheck = (item) => subs.indexOf(item) != -1; //是否为quanx配置文件
     var subsn = subs.split("\n")
+    function hasRewriteAction() {
+      if (typeQ == "rewrite" && subsn.some(row => NativeRewriteSpacing(row) != row)) return true
+      if (!RewriteK.some(RewriteCheck)) return false
+      return !nodeTarget || subsn.some(row => !NodeNameHasRewriteToken(row) && RewriteK.some(token => row.includes(token)))
+    }
     var rewriteRegex = typeQ == "rewrite" && subsn.some(row => ruleRegexLine.test(row.trim()))
     var surgeResponseBody = (typeQ == "rewrite" || typeQ == "unsupported") &&
       (/^[ \t]*\[body rewrite\][ \t]*\r?$/im.test(subs) ||
@@ -2131,7 +2223,7 @@ function Type_Check(subs) {
     } else if ( (((ModuleK.some(RewriteCheck) || subsn.some(IsMapLocalInline) || rewriteRegex || loonRewrite || surgeResponseBody || Pdst === "rewrite") && (Pdst !== "filter") && subs.indexOf("[Proxy]") == -1) || typeU == "module") && typeU != "nodes" && typeU != "rule" && typeQ !="filter") { // 模块、插件与混合重写
       typec="rewrite"
       type = (typeQ == "unsupported" || typeQ =="rewrite")? "sgmodule" : "wrong-field"
-    } else if ((/(?:^|\n)hostname\s*=/i.test(subi) || RewriteK.some(RewriteCheck) || JsonJQK.some(JsonJQCheck) ||
+    } else if ((/(?:^|\n)hostname\s*=/i.test(subi) || hasRewriteAction() || JsonJQK.some(JsonJQCheck) ||
         subsn.some(row => /^["']?\^?https?/i.test(row.trim()) && (ShadowrocketReject(row) || ShadowrocketRedirect(row)))) &&
         Pdst !== "filter" && subi.indexOf("securehostname") == -1 && !/module|nodes|rule/.test(typeU) &&
         !(RuleK.some(RuleCheck) && typeQ == "filter") && !(typeQ != "rewrite" && QXProfile.some(ProfileCheck))) {
@@ -3306,6 +3398,19 @@ function Rewrite_Filter(subs, Pin, Pout, report) {
     return Phide == 1 ? Nlist : [...dwrite, ...Nlist]
 }
 
+// 只回退到最后一个星号，不将外部通配符拼成多段贪婪正则。
+function HostnameMatches(pattern, host) {
+  var i = 0, j = 0, star = -1, retry = 0
+  while (j < host.length) {
+    if (pattern[i] == "*") { star = i++; retry = j }
+    else if (pattern[i] == "?" || pattern[i] == host[j]) { i++; j++ }
+    else if (star < 0) return false
+    else { i = star + 1; j = ++retry }
+  }
+  while (pattern[i] == "*") i++
+  return i == pattern.length
+}
+
 function MergeRewriteHostnames(rows, report) {
   if (!rows.length) return ""
   var prepend = [], append = [], needsReformat = false, invalidHost = ""
@@ -3376,6 +3481,7 @@ function MergeRewriteHostnames(rows, report) {
     return ""
   }
   if (invalidHost && (Pntf0 == 1 || Pcnt)) hostnameFailure(invalidHost, "已保留可识别主机名，忽略无效项")
+  if (!merged.length) return ""
   if (!Phin0 && !Phout0 && !Preg && !Pregout) {
     if (rows.length == 1 && !needsReformat) {
       return RuleNoteBody(rows[0]).trim().replace(/^hostname/i, "hostname")
@@ -3385,9 +3491,23 @@ function MergeRewriteHostnames(rows, report) {
   var kept = merged.filter(host => (!Phout0 || !Phout0.some(term => host.includes(term))) &&
     (!Phin0 || Phin0.some(term => host.includes(term))))
   kept = FilterRuleRegex(kept)
+  // 保留通配范围内的例外，除非用户明确指定删除负项。
+  var patterns = kept.filter(host => !host.startsWith("-") && /[*?]/.test(host))
+  if (patterns.length && merged.some(host => host.startsWith("-"))) {
+    var selected = new Set(kept)
+    var matchers = patterns.map(pattern => pattern.toLowerCase().replace(/\.$/, ""))
+    var exceptions = merged.filter(host => {
+      if (!host.startsWith("-")) return false
+      if (selected.has(host)) return true
+      if (Phout0 && Phout0.some(term => term.startsWith("-") && host.includes(term))) return false
+      var name = host.slice(1).toLowerCase().replace(/\.$/, "")
+      return /[*?]/.test(name) || matchers.some(pattern => HostnameMatches(pattern, name))
+    })
+    kept = exceptions.concat(kept.filter(host => !host.startsWith("-")))
+  }
   report.hostnameFiltered = merged.length - kept.length
   report.hostnameEmpty = report.hostnameFiltered > 0 && !kept.length
-  return "hostname=" + kept.join(", ")
+  return kept.length ? "hostname=" + kept.join(", ") : ""
 }
 
 //Rewrite 筛选的函数
@@ -3514,6 +3634,8 @@ function Rule_Handle(subs, Pout, Pin, report) {
   var disabled = []
   var hasExclude = Pout && Pout != ""
   for (var i = 0; i < subs.length; i++) {
+    // null 是在展开规则集时未能保留的条件，按原顺序阻断其后的兜底。
+    if (subs[i] === null) { report.missingCondition = true; continue }
     var raw = subs[i].replace(/\r$/, "")
     var row = subs[i].trim().replace(/^\s*-\s/g, "").trim()
     if (IsRuleMetadata(row)) continue
@@ -3555,9 +3677,9 @@ function IsShadowrocketRuleSet(row) {
 }
 
 function ShadowrocketRuleSets(rows, report, originals) {
-  var refs = rows.filter(IsShadowrocketRuleSet)
+  var refs = rows.filter(row => row && IsShadowrocketRuleSet(row))
   if (!refs.length) return rows
-  var local = rows.filter(row => !IsShadowrocketRuleSet(row))
+  var local = rows.filter(row => row && !IsShadowrocketRuleSet(row))
   var reason = local.some(row => !IsRuleMetadata(row)) ? "RULE-SET 与本地规则混排，需按原顺序手动添加" :
     (Pin0 || Pout0 || Preg || Pregout || Preplace.length || Ppolicyset.length || Pfcr || Pvia) ?
       "RULE-SET 含需逐条应用的资源参数，请手动添加" : ""
@@ -3580,6 +3702,7 @@ function ShadowrocketRuleSets(rows, report, originals) {
   }
   if (reason) {
     for (var ref of originals || refs) report.failures.push({rule: ref, reason, critical: true})
+    return rows.map(row => row && IsShadowrocketRuleSet(row) ? null : row)
   }
   return local
 }
@@ -3658,6 +3781,19 @@ function DomainRegexRejectPattern(pattern) {
 }
 
 function Rule_Policy(content, report, raw = content, exactDomain = false) {
+  if (/^(?:match|(?:domain|host|ip6?|url)_|\{#)/i.test(content)) content = RuleNoteMap(content, row => row.replace(/^(match|(?:domain|host|ip6?|url)_[a-z0-9]+)(?=\s*,)/i,
+    kind => /^match$/i.test(kind) ? "final" : kind.replace("_", "-")))
+  var final = /^final\s*,/i.test(RuleNoteBody(content))
+  if (final && report.missingCondition) {
+    report.failures.push({rule: raw, reason: "前置条件未导入，未保留后续兜底策略", compatibility: true})
+    return ""
+  }
+  var result = ConvertRule(content, report, raw, exactDomain)
+  if (!result && !final) report.missingCondition = true
+  return result
+}
+
+function ConvertRule(content, report, raw, exactDomain) {
   var parts = RuleNoteSplit(content)
   var body = parts.body
   function skip(reason, critical = false) {
@@ -3799,7 +3935,18 @@ function Reality_Handle(options) {
   return fields.join(", ")
 }
 
-//混合订阅类型，用于未整体进行 base64 encode 以及已经 decode 后的类型
+// 只排除节点名称中的重写标记，不能把实际的 URL 重写当成 HTTP 代理。
+function NodeNameHasRewriteToken(row) {
+  var at = row.search(/ url(?:-and-header)? /)
+  if (at < 0) return false
+  var head = row.slice(0, at).trimStart()
+  if (/^[a-z][\w+.-]*:\/\//i.test(head)) return /#|[?&](?:remarks?|tag)=/i.test(head)
+  if (/^(?:shadowsocks|vmess|vless|trojan|anytls|http|socks5|hysteria2|mieru)\s*=/i.test(head) &&
+      /,\s*tag\s*=/i.test(head)) return true
+  return !head.includes("=") && (isSurge(row) || IsLoonNode(row) || ExtendedNodeLine(row))
+}
+
+// 明文或已解码的混合订阅。
 function Subs2QX(subs, Pudp, Ptfo, Pcert0, PTls13, sources = [], normalized = false) {
     var structured = Array.isArray(subs)
     var list0 = structured ? subs : subs.split("\n")
@@ -3818,6 +3965,12 @@ function Subs2QX(subs, Pudp, Ptfo, Pcert0, PTls13, sources = [], normalized = fa
         var row = record ? "" : list0[i].trim()
         if (!record && (row.length <= 3 || /^[;\/#\[]/.test(row))) continue
         var uri = /^([a-z][\w+.-]*):\/\//i.exec(row)
+        if (uri) {
+          var scheme = uri[1].toLowerCase()
+          if (scheme == "socks5") scheme = "socks"
+          if (scheme == "socks5-tls") scheme = "ssocks"
+          if (scheme != uri[1]) list0[i] = row = scheme + row.slice(uri[1].length)
+        }
         if (!uri && !record && IsTailscaleProxy(row)) {
           hasTailscale = true
           continue
@@ -3830,7 +3983,7 @@ function Subs2QX(subs, Pudp, Ptfo, Pcert0, PTls13, sources = [], normalized = fa
         if (hy2Kind) {
           node = LoonProfileEndpoint(HY2Convert(hy2Kind, list0[i], source), source)
           if (node) {
-            if (!PRelay && source.tlsAdjustment) nodeTLSAdjustments[QXlist.length] = source
+            if (!PRelay && source.tlsAdjustment) nodeOutputSources[QXlist.length] = source
             QXlist.push(node)
           }
           continue
@@ -3841,7 +3994,7 @@ function Subs2QX(subs, Pudp, Ptfo, Pcert0, PTls13, sources = [], normalized = fa
           if (node) QXlist.push(Palpn ? ALPN_Handle(node, Palpn) : node)
           continue
         }
-        if (record || list0[i].indexOf(" url ")==-1) {
+        if (record || !row.includes(" url ") || NodeNameHasRewriteToken(row)) {
             var type = record ? "vmess" : list0[i].split("://")[0].trim()
             var sourceType = record ? "vmess" : uri ? uri[1] : (list0[i].match(/^[^=]+=\s*([a-z][\w-]*)\s*,/i) || [])[1] || list0[i].split("=")[0].trim()
             var skippedBefore = PNS
@@ -3876,7 +4029,7 @@ function Subs2QX(subs, Pudp, Ptfo, Pcert0, PTls13, sources = [], normalized = fa
                     node = SSR2QX(list0[i], Pudp, Ptfo)
                     node = tag0 ? URI_TAG(node, tag0) : node
                 } else if (type == "ss") {
-                    node = SS2QX(list0[i], Pudp, Ptfo, source)
+                    node = SS2QX(row, Pudp, Ptfo, source)
                     if (node && tag0) node = URI_TAG(node, tag0)
                 } else if (type == "ssd") {
                     node = SSD2QX(list0[i], Pudp, Ptfo)
@@ -3941,7 +4094,8 @@ function Subs2QX(subs, Pudp, Ptfo, Pcert0, PTls13, sources = [], normalized = fa
                     if (Ptfo != 0) candidate = XTFO(candidate, Ptfo)
                     candidate = LoonProfileEndpoint(candidate, source)
                     if (candidate) {
-                      if (!PRelay && source.tlsAdjustment) nodeTLSAdjustments[QXlist.length] = source
+                      if ((!PRelay && source.tlsAdjustment) || (candidate.startsWith("vmess=") &&
+                          candidate.includes("chacha20-poly1305"))) nodeOutputSources[QXlist.length] = source
                       QXlist.push(candidate)
                     }
                 } catch (err) {
@@ -4002,8 +4156,9 @@ function SIP2QuanX(content, sources = []) {
   if (!Array.isArray(servers)) NodeInvalid("无法读取 SIP008 的 servers 列表")
   nodeCounts.emptyList = servers.length == 0
   if (!Array.isArray(input) && Number.isSafeInteger(input.bytes_used) && input.bytes_used >= 0) {
-    if (Finfo.bytes_used === undefined) {
+    if (!Object.keys(Finfo).length) {
       Finfo = {bytes_used: input.bytes_used}
+      if (Number.isSafeInteger(input.expire_date) && input.expire_date > 0 && input.expire_date < 1e11) Finfo.expire_date = input.expire_date
       var inputRemaining = input.bytes_remaining
       if (Number.isSafeInteger(inputRemaining) && inputRemaining >= 0) Finfo.bytes_remaining = inputRemaining
     }
@@ -4130,7 +4285,7 @@ function ShadowrocketShareNode(protocol, row, share, source) {
   }
   var options = NodeQuery(share.query, false)
   var name = decodeURIComponent(share.fragment || "") || options.remarks || options.remark ||
-    (socks ? endpoint[1] : (protocol == "vless" ? " [vless]" : "") + endpoint[1] + ":" + endpoint[2])
+    (protocol == "vless" && options.tag) || (socks ? endpoint[1] : (protocol == "vless" ? " [vless]" : "") + endpoint[1] + ":" + endpoint[2])
   return ShadowrocketNode({protocol, host: NodeHost(endpoint[1]), port: NodePort(endpoint[2]),
     name, user, secret, options, uri: row}, source)
 }
@@ -4160,10 +4315,12 @@ function ShadowrocketNode(node, source) {
       [user, secret].some(value => value && (!LegacyNodeValue(value) || /tag\s*=/i.test(value)))) {
     NodeInvalid("分享节点名称或认证字段无法安全表示")
   }
+  var network = NodeTransport(options.obfs || options.network || options.type)
+  var secureWS = !socks && network == "wss"
   var requiredTLS = protocol == "ssocks" || protocol == "trojan"
   var security = (options.security || "").toLowerCase()
   if (security && !/^(?:none|tls|reality)$/.test(security)) NodeInvalid("分享节点的安全层无法等价转换")
-  var tls = NodeBool(options.tls, requiredTLS || security == "tls" || security == "reality" || !!options.pbk)
+  var tls = secureWS || NodeBool(options.tls, requiredTLS || security == "tls" || security == "reality" || !!options.pbk)
   if (requiredTLS && !tls) NodeInvalid("节点协议与关闭 TLS 的参数冲突")
   var sni = tls ? TLSHostValue(options.peer || options.sni) : ""
   if (sni.toLowerCase() == "off") NodeInvalid("当前目标格式无法保留禁用 SNI 的设置")
@@ -4192,19 +4349,14 @@ function ShadowrocketNode(node, source) {
       fields.push("method=none")
     }
     fields.push("password=" + secret)
-    var network = (options.obfs || options.network || options.type || "tcp").toLowerCase()
-    var ws = network == "websocket" || network == "ws"
+    var ws = secureWS || network == "ws"
     var http = network == "http"
     if (!ws && !http && !/^(?:tcp|raw|none)$/.test(network) || http && (tls || protocol == "trojan")) {
       return NodeTransportSkip(protocol, network, source)
     }
     var wsHost = options.obfsparam || options.wshost || options.host
     if (wsHost && wsHost.startsWith("{")) {
-      var headers = JSON.parse(wsHost)
-      if (!headers || Object.keys(headers).some(key => key.toLowerCase() != "host")) {
-        NodeInvalid("无法等价保留 WebSocket 的附加请求头")
-      }
-      wsHost = headers.Host ?? headers.host
+      wsHost = ClashTransportHost(JSON.parse(wsHost), "WebSocket")
     }
     if (options.pbk !== undefined || options.sid !== undefined || security == "reality") {
       reality = ClashReality({type: protocol, tls, server: host, servername: sni, sni, network: ws ? "ws" : "tcp",
@@ -4220,8 +4372,8 @@ function ShadowrocketNode(node, source) {
     if (ws || http) {
       fields.push("obfs=" + (http ? "http" : tls ? "wss" : "ws"))
       var obfsHost
-      if (tls && protocol == "vless" && !reality && !options.pcs && !options.pinsha256) {
-        var wss = VLESSWebSocketTLS(sni, wsHost, node.uri ? TLSFromURI(node.uri) : node.verification, Pcert0, source)
+      if (tls && !reality && !options.pcs && !options.pinsha256) {
+        var wss = ShareWebSocketTLS(sni, wsHost, node.uri ? TLSFromURI(node.uri) : node.verification, Pcert0, source, protocol)
         obfsHost = wss.host
         verification = wss.verification
       } else {
@@ -4255,8 +4407,7 @@ function SharePathField(path) {
 
 // v2rayN JSON 与 URI 使用同一个节点转换。
 function V2QX(record, Ptfo, Pcert0, PTls13, source) {
-  if (typeof record?.id != "string" || !LegacyNodeValue(record.id) ||
-      source.format == "v2rayN JSON" && !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(record.id)) {
+  if (typeof record?.id != "string" || !LegacyNodeValue(record.id)) {
     NodeInvalid("v2rayN VMess 节点字段或 UUID 无效")
   }
   var host = NodeHost(record.add)
@@ -4269,12 +4420,12 @@ function V2QX(record, Ptfo, Pcert0, PTls13, source) {
   if (["host", "path"].some(key => record[key] != null && record[key] !== "" && !NodeSafeValue(record[key]))) {
     NodeInvalid("v2rayN VMess Host 或路径无法安全表示")
   }
-  var cipher = record.scy ?? ""
+  var cipher = String(record.scy ?? "").trim().toLowerCase()
   if (cipher === "" || cipher === "auto") cipher = "aes-128-gcm"
   if (!["none", "aes-128-gcm", "chacha20-poly1305", "chacha20-ietf-poly1305"].includes(cipher)) {
     NodeInvalid("v2rayN VMess 加密方式无法等价转换")
   }
-  var obfs = Fobfs(record, Pcert0, PTls13)
+  var obfs = Fobfs(record, Pcert0, PTls13, source)
   if (obfs == "NOT-SUPPORTTED") return NodeTransportSkip("vmess", record.net, source)
   var fields = ["vmess=" + host + ":" + port, "method=" + cipher, "password=" + record.id]
   if (obfs) fields.push(obfs)
@@ -4283,27 +4434,32 @@ function V2QX(record, Ptfo, Pcert0, PTls13, source) {
 }
 
 // Vmess obfs 参数
-function Fobfs(jsonl, Pcert0, PTls13) {
+function Fobfs(jsonl, Pcert0, PTls13, source) {
   var obfsi = [];
   var cert = Pcert0;
-  var tls = jsonl.tls == "tls"
-  var network = jsonl.net === "raw" ? "tcp" : jsonl.net || "tcp"
-  if (jsonl.tls && jsonl.tls != "none" && !tls) NodeInvalid("v2rayN VMess 安全层无法等价转换")
-  if (tls && jsonl.type == "http" && (network == "tcp" || network == "none")) {
+  var network = NodeTransport(jsonl.net)
+  var headerType = String(jsonl.type ?? "").trim().toLowerCase()
+  var security = String(jsonl.tls ?? "").trim().toLowerCase()
+  if (!/^(?:tls|none|true|false|1|0|yes|no|on|off)?$/.test(security)) NodeInvalid("v2rayN VMess 安全层无法等价转换")
+  var tls = network == "wss" || /^(?:tls|true|1|yes|on)$/.test(security)
+  if (network == "wss") network = "ws"
+  if (tls && headerType == "http" && (network == "tcp" || network == "none")) {
     NodeInvalid("当前目标格式无法同时保留 VMess HTTP 混淆和 TLS")
   }
   if (tls && jsonl.pcs) NodeInvalid("v2rayN 证书链指纹无法等价转换为 Quantumult X 叶证书指纹")
-  tcert = TLSCertParam(cert, TLSFromSkipVerify(jsonl.allowInsecure ?? jsonl.insecure, tls ? jsonl.vcn : undefined));
+  var verification = TLSFromSkipVerify(jsonl.allowInsecure ?? jsonl.insecure, tls ? jsonl.vcn : undefined)
+  var sni = tls && jsonl.sni ? TLSHostValue(jsonl.sni) : ""
+  var wss = tls && network == "ws" ? ShareWebSocketTLS(sni, jsonl.host, verification, cert, source, "vmess") : null
+  var tcert = TLSCertParam(cert, wss ? wss.verification : verification)
   var alpn = tls ? TLSALPNList(jsonl.alpn) : ""
   if (alpn) tcert += ", tls-alpn=" + alpn
-  var sni = tls && jsonl.sni ? TLSHostValue(jsonl.sni) : ""
   if (sni && (!NodeHostname(sni) || sni.toLowerCase() == "off")) NodeInvalid("v2rayN VMess SNI 无效或无法等价转换")
   tls13 = PTls13 == 1 ? "tls13=true" : "tls13=false"
   if (network == "ws" && tls) {
     obfs0 = "obfs=wss, " + tcert + ", " + tls13 + ", ";
     uri0 = jsonl.path && jsonl.path != "" ? "obfs-uri=" + jsonl.path : "obfs-uri=/";
     uri0 = uri0.indexOf("uri=/")!=-1 ? uri0:uri0.replace("uri=","uri=/")
-    var wsHost = sni ? TLSWebSocketHost(sni, jsonl.host) : jsonl.host
+    var wsHost = wss.host
     host0 = wsHost ? "obfs-host=" + wsHost + ", " : "";
     obfsi.push(obfs0 + host0 + uri0)
     return obfsi.join(", ")
@@ -4322,7 +4478,7 @@ function Fobfs(jsonl, Pcert0, PTls13) {
     host0 = handshakeHost ? ", obfs-host=" + handshakeHost : "";
     obfsi.push(obfs0 + host0)
     return obfsi.join(", ")
-  } else if ((network == "tcp" || network == "none") && jsonl.type == "http"){
+  } else if ((network == "tcp" || network == "none") && headerType == "http"){
     obfs0 = "obfs=http";
     uri0 = jsonl.path && jsonl.path != "" ? "obfs-uri=" + jsonl.path : "obfs-uri=/";
     uri0 = uri0.indexOf("uri=/")!=-1 ? uri0:uri0.replace("uri=","uri=/")
@@ -4331,7 +4487,7 @@ function Fobfs(jsonl, Pcert0, PTls13) {
     return obfsi.join(", ")
   } else if (network != "tcp" && network != "none"){ // 过滤掉 h2/http 等类型
     return "NOT-SUPPORTTED"
-  } else if (jsonl.type != undefined && jsonl.type != "none" && jsonl.type != "" && jsonl.type != "vmess") {
+  } else if (headerType && headerType != "none" && headerType != "vmess") {
     return "NOT-SUPPORTTED"
   } else {return ""}
 }
@@ -4361,14 +4517,11 @@ function ToDot(cnt) {
 }
 
 function FilterRuleRegex(rows) {
-    for (var [parameter, pattern] of [["regex", Preg], ["regout", Pregout]]) {
-        if (!pattern || !rows.length) continue
-        var expression
-        try { expression = new RegExp(pattern, "i") }
-        catch (err) { NodeInvalid(parameter + " 筛选正则无效，请检查参数。") }
-        rows = rows.filter(row => expression.test(RuleNoteBody(row)) == (parameter == "regex"))
-    }
-    return rows
+    if (!Preg && !Pregout) return rows
+    return rows.filter(row => {
+      var body = RuleNoteBody(row)
+      return (!Preg || Preg.test(body)) && (!Pregout || !Pregout.test(body))
+    })
 }
 
 // 判断节点过滤的函数
@@ -4561,7 +4714,10 @@ function ClashRoutingDocument(text) {
 function ClashRoutingRows(config, report) {
   var providers = config["rule-providers"] || {}
   var rows = [], refs = [], references = []
-  function skip(rule, reason) { report.failures.push({rule, reason, critical: true}) }
+  function skip(rule, reason) {
+    rows.push(null)
+    report.failures.push({rule, reason, critical: true})
+  }
   for (var rule of config.rules) {
     if (typeof rule != "string" || /[\r\n]/.test(rule)) {
       skip("rules", "Clash 规则应为单行文本")
@@ -4571,7 +4727,7 @@ function ClashRoutingRows(config, report) {
       rows.push(rule.replace(/^MATCH\s*,/i, "final,"))
       continue
     }
-    if (TailRuleSet(rule, report)) continue
+    if (TailRuleSet(rule, report)) { rows.push(null); continue }
     var fields = SplitRuleFields(rule)
     var provider = fields && Object.prototype.hasOwnProperty.call(providers, fields[1]) && providers[fields[1]]
     if (!fields || !fields[2] || !ValidPolicy(fields[2]) || fields.slice(3).some(key => !/^no-resolve$/i.test(key))) {
@@ -4606,10 +4762,11 @@ function ClashRoutingRows(config, report) {
       var suffix = provider.behavior == "domain" ? "#type=clash-domain" : ""
       refs.push("RULE-SET," + provider.url.replace(/,/g, "%2C") + suffix + "," + policy)
       references.push(rule)
+      rows.push(null)
     } else skip(rule, "本地文件或含专用下载设置的规则集需手动添加")
   }
-  if (refs.length && !rows.length && !report.failures.length) return ShadowrocketRuleSets(refs, report, references)
-  for (var ref of references) skip(ref, "远程规则集与本地规则混排，需按原顺序手动添加")
+  if (refs.length && rows.length == refs.length && !report.failures.length) return ShadowrocketRuleSets(refs, report, references)
+  for (var ref of references) report.failures.push({rule: ref, reason: "远程规则集与本地规则混排，需按原顺序手动添加", critical: true})
   return rows
 }
 
@@ -4753,11 +4910,18 @@ function NodeInvalid(reason) {
   throw {nodeReason: reason}
 }
 
+// 仅归一传输标记，不改认证、路径和名称。WSS 始终保留 TLS。
+function NodeTransport(value) {
+  var name = String(value ?? "").trim().toLowerCase()
+  if (name == "websocket") return "ws"
+  return !name || name == "raw" || name == "none" ? "tcp" : name
+}
+
 function NodeBool(value, fallback) {
-  if (value === undefined) return fallback
   if (typeof value == "string") value = value.trim()
-  if (value === true || value === 1 || typeof value == "string" && /^(?:1|true)$/i.test(value)) return true
-  if (value === false || value === 0 || typeof value == "string" && /^(?:0|false)$/i.test(value)) return false
+  if (value == null || value === "") return fallback
+  if (value === true || value === 1 || typeof value == "string" && /^(?:1|true|yes|on)$/i.test(value)) return true
+  if (value === false || value === 0 || typeof value == "string" && /^(?:0|false|no|off)$/i.test(value)) return false
   NodeInvalid("布尔参数无效")
 }
 
@@ -4877,7 +5041,7 @@ function HY2Clash(node) {
       (node.alpn && String(node.alpn) != "h3")) NodeInvalid("当前目标格式无法等价保留 Clash 连接参数")
   var skipVerify = NodeBool(node["skip-cert-verify"], false)
   return {
-    host: node.server, port: node.port, auth: node.password ?? node.auth, name: node.name, sni: node.sni,
+    host: node.server, port: node.port, auth: node.password == null || !String(node.password).trim() ? node.auth : node.password, name: node.name, sni: node.sni,
     verification: NodeVerifyName(node["name-cert-verify"]) || (skipVerify ? "false" : "true"),
     certPin: node.fingerprint, clashFingerprint: !!node.fingerprint, udp: node.udp, obfs: node.obfs,
     key: node.obfs ? node["obfs-password"] : undefined,
@@ -5277,13 +5441,23 @@ function DirectShareNode(protocol, row, source) {
   // 旧式明文链接沿用首个值，重复备注等不影响连接；证书校验仍检查原始查询串。
   var options = NodeQuery((share.query || "").replace(/%(?![0-9a-f]{2})/gi, "%25"), false, true)
   var name = share.fragment ? getValue(() => decodeURIComponent(share.fragment), share.fragment) :
-    " [" + protocol + "]" + address
+    (vless && (options.remarks || options.remark || options.tag)) || " [" + protocol + "]" + address
   name = name.replace(/[\r\n\u0085\u2028\u2029]/g, " ").replace(/,/g, "，")
   var security = (options.security || "").toLowerCase()
-  var network = (options.type || options.network || "tcp").toLowerCase()
-  var ws = network == "ws" || network == "websocket"
+  var network = NodeTransport(options.type || options.network ||
+    (/^(?:ws|wss|websocket)$/i.test(options.obfs) ? options.obfs : "tcp"))
+  if (network == "wss") {
+    network = "ws"
+    if (security != "reality") security = "tls"
+  }
+  var ws = network == "ws"
+  if (ws) {
+    options.host ||= options.wshost || options.obfsparam || options["obfs-host"]
+    if (options.host?.startsWith("{")) options.host = ClashTransportHost(JSON.parse(options.host), "WebSocket")
+    options.path ||= options.wspath || options["obfs-uri"]
+  }
   var http = network == "http"
-  var tls = !vless || security == "tls" || security == "reality" || /^(?:1|true)$/i.test(options.tls)
+  var tls = !vless || security == "tls" || security == "reality" || /^(?:1|true|yes|on|tls)$/i.test(options.tls)
   var plugin = protocol == "trojan" && /^obfs-local(?:;|$)/i.test(options.plugin || "")
   if (plugin) {
     var pluginOptions = Object.create(null)
@@ -5303,15 +5477,21 @@ function DirectShareNode(protocol, row, source) {
   }
   var sni = TLSHostValue(options.peer || options.sni)
   var verification = tls ? TLSFromURI("?" + (share.query || "")) : ""
-  var reality = version >= 891 ? Reality_Handle(options) : ""
+  var explicitReality = vless && security == "reality"
+  if (explicitReality) {
+    if (!Number.isInteger(version) || version < 887) NodeInvalid("REALITY 需要 Quantumult X build 887+")
+    if (!options.pbk?.trim()) NodeInvalid("VLESS REALITY 缺少公钥 pbk")
+    if (!ValidRealityKey(options.pbk)) NodeInvalid("VLESS REALITY 公钥格式无效")
+  }
+  var reality = (explicitReality || version >= 891) ? Reality_Handle(options) : ""
   var fields = [protocol + "=" + address, "password=" + secret]
   if (vless) fields.push("method=none")
   if (ws || http) {
     fields.push("obfs=" + (http ? "http" : tls ? "wss" : "ws"))
     var wsHost = TLSHostValue(options.host) || sni
-    if (vless && tls) {
-      if (security == "tls" && options.pbk === undefined && options.sid === undefined && !options.pcs && !options.pinsha256) {
-        var wss = VLESSWebSocketTLS(sni, options.host, verification, Pcert0, source)
+    if (tls) {
+      if (security != "reality" && options.pbk === undefined && options.sid === undefined && !options.pcs && !options.pinsha256) {
+        var wss = ShareWebSocketTLS(sni, options.host, verification, Pcert0, source, protocol)
         wsHost = wss.host
         verification = wss.verification
       } else wsHost = TLSWebSocketHost(sni, options.host)
@@ -5330,15 +5510,11 @@ function DirectShareNode(protocol, row, source) {
   return fields.filter(Boolean).join(", ")
 }
 
-function joinx(total,item) {
-  return total+":"+item
-}
-
 //SS 类型 URI 转换 quanx 格式
 function SS2QX(subs, Pudp, Ptfo, source) {
   var nssr = []
-  var cnt = subs.split("ss://")[1]
-  QX=""
+  var cnt = subs.slice(5)
+  var type, ip, pwdmtd, mtd, pwd, obfs, obfshost, tag, pudp, ptfo
   var query = /^[^?#]*\?([^#]*)/.exec(cnt)?.[1]
   var v2rayOptions
   if (query) {
@@ -5355,82 +5531,78 @@ function SS2QX(subs, Pudp, Ptfo, source) {
       }
     }
   }
-  // 计数排除服务器 IPv6 地址中的冒号，避免误拒双密码的 SS 2022 链接。
-  var ipv6Endpoint = /^[^@?#]+@\[([a-f\d:.]+)\]:\d{1,5}(?=[/?#]|\s*$)/i.exec(cnt)
-  var ipv6Colons = ipv6Endpoint && IsBareIPv6(ipv6Endpoint[1]) ? ipv6Endpoint[1].split(":").length - 1 : 0
-  if (cnt.split(":").length - ipv6Colons <= 10) {
-    type = "shadowsocks=";
-    let cntt = cnt.split("#")[0]// 
-    //console.log(cntt)
-    if (cntt.indexOf("@") != -1 && cntt.indexOf(":") != -1) { 
-      ip = cnt.split("@")[1].split("#")[0].split("/")[0].split("?")[0];
-      if(cntt.indexOf("%")==-1 || cntt.split("@")[0].indexOf(":")==-1){ // 2026-05-18 :(%3D)|(\=)
-        pwdmtd = Base64.decode(cnt.split("@")[0].replace(/-/g, "+").replace(/_/g, "/").replace(/(%3D)|(\=)/g,"")).split("\u0000")[0].split(":")
-      } else {
-        pwdmtd = decodeURIComponent(cnt.split("@")[0]).split(":")
-      }
-    } else if (cntt.indexOf("?")==-1) { // 后部 b64 encode 类型
-      var cnt0 = Base64.decode(cnt.split("#")[0].replace(/-/g, "+").replace(/_/g, "/").split("\u0000")[0]);
-      ip = cnt0.split("@")[1].split("#")[0].split("/")[0];
-      pwdmtd = cnt0.split("@")[0].split(":")
-    } else if (cntt.indexOf("?") !=-1) { // 火箭类型？
-      var cnt0 = Base64.decode(cnt.split("#")[0].split("?")[0].replace(/-/g, "+").replace(/_/g, "/").split("\u0000")[0]);
-      var cnt1 = Base64.decode(cnt.split("#")[0].split("?")[1].split("=")[1].replace(/-/g, "+").replace(/_/g, "/").split("\u0000")[0]);
-      ip = cnt0.split("@")[1].split("#")[0].split("/")[0];
-      pwdmtd = cnt0.split("@")[0].split(":")
-    } 
-    mtd = "method=" + pwdmtd[0];
-    pwdmtd.splice(0,1) 
-    pwd = "password=" + pwdmtd.reduce(joinx);
-    if (v2rayOptions) {
-      var options = Object.create(null)
-      for (var part of v2rayOptions.filter(Boolean)) {
-        var property = /^([a-z][\w-]*)(?:=(.*))?$/i.exec(part.trim())
-        if (!property || property[1].toLowerCase() in options) NodeInvalid("v2ray 插件参数无效或重复")
-        var key = property[1].toLowerCase()
-        options[key] = property[2] ?? (key == "tls" ? "1" : "")
-      }
-      if (options.mode && !/^(?:ws|websocket)$/i.test(options.mode)) {
-        return NodeTransportSkip("ss", options.mode, source)
-      }
-      var tls = NodeBool(options.tls, false)
-      obfs = tls ? ", obfs=wss" : ", obfs=ws"
-      var host = TLSHostValue(options.host)
-      obfshost = host ? ", obfs-host=" + host : ""
-      if (options.path) obfs += ", " + SharePathField(options.path)
-      if (tls) {
-        var cert = TLSCertDomainValue(Pcert0) || TLSFromURI(subs)
-        if (cert) obfs += ", tls-verification=" + cert
-      }
-    } else if (cntt.indexOf("v2ray-plugin")==-1 && cntt.indexOf("plugin=v2ray")==-1) { //Shadowrocket style v2-plugin
-      obfs = cnt.split("obfs%3D")[1] != null ? ", obfs=" + cnt.split("obfs%3D")[1].split("%3B")[0].split("#")[0] : "";
-      obfshost = cnt.split("obfs-host%3D")[1] != null ? ", obfs-host=" + decodeURIComponent(cnt.split("obfs-host%3D")[1].split("&")[0].split("#")[0]) : "";
-    } else if (cnt1 != undefined){
-      cnt1 = JSON.parse(cnt1)
-      obfs= cnt1.tls? ", obfs=wss" : ", obfs=ws"
-      obfshost = cnt1.host? ", obfs-host="+cnt1.host+", "+TLSCertParam(Pcert0, TLSFromURI(subs)) : ""
-      if (cnt1.path) obfs += ", " + SharePathField(cnt1.path)
-    } else if (cntt.indexOf("v2ray-plugin")!=-1){
-      cnt1 = decodeURIComponent(cntt.split("v2ray-plugin")[1])
-      obfs= cnt1.indexOf("tls")!=-1? ", obfs=wss" : ", obfs=ws"
-      obfshost = cnt1.indexOf("host=")!=-1? ", obfs-host="+cnt1.split("host=")[1].split(";")[0].split("#")[0].trim() : ""
-      obfshost = obfshost != "obfs-host="? obfshost : ""
-      //$notify("CNTT","",cnt1+obfs+obfshost)
-    } else if (cntt.indexOf("plugin=v2ray")!=-1) {
-      cnt1 = decodeURIComponent(cntt.split("plugin=v2ray")[1])
-      obfs= cnt1.indexOf("tls")!=-1? ", obfs=wss" : ", obfs=ws"
-      obfshost = cnt1.indexOf("host=")!=-1? ", obfs-host="+cnt1.split("host=")[1].split(";")[0].split("#")[0].trim() : ""
-      obfshost = obfshost != "obfs-host="? obfshost : ""
-      //$notify("CNTT","",cnt1+obfs+obfshost)
-
-    }
-    tag = decodeURIComponent(cnt.split("#")[1])!="undefined"? "tag=" + decodeURIComponent(cnt.split("#")[1]) : "tag=" + ip
-    pudp = Pudp == 1 ? "udp-relay=true" : "udp-relay=false";
-    ptfo = Ptfo == 1 ? "fast-open=true" : "fast-open=false";
-    nssr.push(type + ip, pwd, mtd + obfs + obfshost, pudp, ptfo, tag)
-    QX = nssr.join(", ")
+  // 单独读取认证段。密码、IPv6、插件参数和名称都可能包含冒号。
+  type = "shadowsocks=";
+  let cntt = cnt.split("#")[0]
+  var address = cntt.split("?", 1)[0]
+  var at = address.lastIndexOf("@")
+  if (at >= 0) {
+    ip = address.slice(at + 1).split("/")[0]
+    var auth = address.slice(0, at)
+    auth = getValue(() => decodeURIComponent(auth), auth)
+    if (!auth.includes(":")) auth = Base64.decode(auth.replace(/-/g, "+").replace(/_/g, "/").replace(/=/g, "")).split("\u0000")[0]
+    pwdmtd = auth.split(":")
+  } else if (cntt.indexOf("?")==-1) { // 后部 b64 encode 类型
+    var cnt0 = Base64.decode(cnt.split("#")[0].replace(/-/g, "+").replace(/_/g, "/").split("\u0000")[0]);
+    ip = cnt0.split("@")[1].split("#")[0].split("/")[0];
+    pwdmtd = cnt0.split("@")[0].split(":")
+  } else if (cntt.indexOf("?") !=-1) { // 火箭类型？
+    var cnt0 = Base64.decode(cnt.split("#")[0].split("?")[0].replace(/-/g, "+").replace(/_/g, "/").split("\u0000")[0]);
+    var cnt1 = Base64.decode(cnt.split("#")[0].split("?")[1].split("=")[1].replace(/-/g, "+").replace(/_/g, "/").split("\u0000")[0]);
+    ip = cnt0.split("@")[1].split("#")[0].split("/")[0];
+    pwdmtd = cnt0.split("@")[0].split(":")
   }
-  return QX;
+  if (!LegacyNodeValue(ip) || !LegacyNodeValue(pwdmtd[0]) || !LegacyNodeValue(pwdmtd.slice(1).join(":"))) NodeInvalid("SS 地址或认证字段无效")
+  mtd = "method=" + pwdmtd[0];
+  pwd = "password=" + pwdmtd.slice(1).join(":");
+  if (v2rayOptions) {
+    var options = Object.create(null)
+    for (var part of v2rayOptions.filter(Boolean)) {
+      var property = /^([a-z][\w-]*)(?:=(.*))?$/i.exec(part.trim())
+      if (!property || property[1].toLowerCase() in options) NodeInvalid("v2ray 插件参数无效或重复")
+      var key = property[1].toLowerCase()
+      options[key] = property[2] ?? (key == "tls" ? "1" : "")
+    }
+    if (options.mode && !/^(?:wss?|websocket)$/i.test(options.mode)) {
+      return NodeTransportSkip("ss", options.mode, source)
+    }
+    var tls = /^wss$/i.test(options.mode) || NodeBool(options.tls, false)
+    obfs = tls ? ", obfs=wss" : ", obfs=ws"
+    var host = TLSHostValue(options.host)
+    obfshost = host ? ", obfs-host=" + host : ""
+    if (options.path) obfs += ", " + SharePathField(options.path)
+    if (tls) {
+      var cert = TLSCertDomainValue(Pcert0) || TLSFromURI(subs)
+      if (cert) obfs += ", tls-verification=" + cert
+    }
+  } else if (cntt.indexOf("v2ray-plugin")==-1 && cntt.indexOf("plugin=v2ray")==-1) { //Shadowrocket style v2-plugin
+    obfs = cnt.split("obfs%3D")[1] != null ? ", obfs=" + cnt.split("obfs%3D")[1].split("%3B")[0].split("#")[0] : "";
+    obfshost = cnt.split("obfs-host%3D")[1] != null ? ", obfs-host=" + decodeURIComponent(cnt.split("obfs-host%3D")[1].split("&")[0].split("#")[0]) : "";
+  } else if (cnt1 != undefined){
+    cnt1 = JSON.parse(cnt1)
+    obfs= cnt1.tls? ", obfs=wss" : ", obfs=ws"
+    obfshost = cnt1.host? ", obfs-host="+cnt1.host+", "+TLSCertParam(Pcert0, TLSFromURI(subs)) : ""
+    if (cnt1.path) obfs += ", " + SharePathField(cnt1.path)
+  } else if (cntt.indexOf("v2ray-plugin")!=-1){
+    cnt1 = decodeURIComponent(cntt.split("v2ray-plugin")[1])
+    obfs= cnt1.indexOf("tls")!=-1? ", obfs=wss" : ", obfs=ws"
+    obfshost = cnt1.indexOf("host=")!=-1? ", obfs-host="+cnt1.split("host=")[1].split(";")[0].split("#")[0].trim() : ""
+    obfshost = obfshost != "obfs-host="? obfshost : ""
+    //$notify("CNTT","",cnt1+obfs+obfshost)
+  } else if (cntt.indexOf("plugin=v2ray")!=-1) {
+    cnt1 = decodeURIComponent(cntt.split("plugin=v2ray")[1])
+    obfs= cnt1.indexOf("tls")!=-1? ", obfs=wss" : ", obfs=ws"
+    obfshost = cnt1.indexOf("host=")!=-1? ", obfs-host="+cnt1.split("host=")[1].split(";")[0].split("#")[0].trim() : ""
+    obfshost = obfshost != "obfs-host="? obfshost : ""
+    //$notify("CNTT","",cnt1+obfs+obfshost)
+
+  }
+  var label = cnt.slice(cnt.indexOf("#") + 1)
+  tag = "tag=" + (cnt.includes("#") ? getValue(() => decodeURIComponent(label), label).replace(/[\r\n\u2028\u2029]/g, " ") : ip)
+  pudp = Pudp == 1 ? "udp-relay=true" : "udp-relay=false";
+  ptfo = Ptfo == 1 ? "fast-open=true" : "fast-open=false";
+  nssr.push(type + ip, pwd, mtd + obfs + obfshost, pudp, ptfo, tag)
+  return nssr.join(", ")
 }
 
 
@@ -5484,7 +5656,8 @@ QuanX 不支持 path/uri 中包含逗号，因此在 QXFix 内部拆字段前，
 // 纠正部分不规范的写法(没有把 tag 写在最后)
 function QXFix(cntf, source) {
 var cnti = cntf.replace(/,\s*tag\s*=/g, ",tag=")
-  .replace(/(,\s*method\s*=\s*)chacha20-poly1305(?=\s*(?:,|$))/, "$1chacha20-ietf-poly1305")
+if (!/^vmess\s*=/.test(cnti) || !/^QuanX(?: 结果)?$/.test(source.format))
+  cnti = cnti.replace(/(,\s*method\s*=\s*)chacha20-poly1305(?=\s*(?:,|$))/, "$1chacha20-ietf-poly1305")
 try {
   function normalizeQXObfsUriValue(str) {
     var fieldK = "(password|method|udp-relay|udp-over-tcp|fast-open|obfs|obfs-host|obfs-uri|over-tls|tls-host|tls-verification|tls13|aead|tag|username|tls-alpn|server_check_url|tls-cert-sha256|tls-pubkey-sha256|reality-base64-pubkey|reality-hex-shortid|vless-flow)";
@@ -5718,6 +5891,11 @@ function RuleFailureGroups(failures) {
 }
 
 // ⟦2026-11-02 18:07⟧ reject/跳转重写转换排除已识别的分流，避免把末尾策略误转为 url reject。
+function NativeRewriteSpacing(row) {
+  return row.replace(/^(\S+)[ \t]+(url(?:-and-header)?)[ \t]+(reject(?:-[a-z0-9-]+)?|30[27]|(?:script-)?(?:request|response)-(?:header|body)|echo-response)(?=\s|$)/i,
+    (_, pattern, separator, action) => pattern + " " + separator.toLowerCase() + " " + action.toLowerCase())
+}
+
 function isQuanXRewrite(content, report) {
   var cnt = content
   var cnt0=[]
@@ -5730,7 +5908,7 @@ function isQuanXRewrite(content, report) {
       var originalRewrite = cnt[i].replace(/\r$/, "")
       var cnti = originalRewrite.trim()
       var noteParts = RuleNoteSplit(cnti)
-      cnti = noteParts.body
+      cnti = NativeRewriteSpacing(noteParts.body)
       if (!noteParts.note && /^\{#/.test(cnti)) { continue } // 未闭合说明不作为重写正文透传。
       if (!cnti || /^(?:#|;|\/\/)/.test(cnti)) { continue }
       // ⟦2026-09-16 16:36 +08⟧ 注释内的配置区段仅在该注释中有效，不延续到脚本正文。
@@ -5852,6 +6030,7 @@ function isQuanXRewrite(content, report) {
           cnt0.push(...children.map(rule => Rule_Policy(rule, report, originalRewrite)).filter(Boolean))
           continue
         }
+        report.missingCondition = true
         failures.push({rule: originalRewrite, reason: "逻辑组合规则无法直接转换，拆开会改变匹配条件", critical: true})
         continue
       } else if (cnti.indexOf("pattern")!=-1 && cnti.indexOf("type")!=-1 || cnti.indexOf("http-r")!=-1) {
@@ -5920,7 +6099,7 @@ function QXSort(entries, para, useIndex) {
     } else if (para == -1) {
         return entries.sort(descending)
     }
-    return Sort_KWD(entries, para, entry => entry.row, ascending, descending)
+    return Sort_KWD(entries, ascending, descending)
 }
 // 随机洗牌排序
 function shuffle(arr) {
@@ -5935,44 +6114,25 @@ function shuffle(arr) {
 }
 
 //根据指定规则排序
-function Sort_KWD(cnt, strs, getRow, ascending, descending) {
-  var strlist, regj, dir
-  strlist = strs.indexOf("<") != -1 ? strs.split("<"):strs.split(">")
-  regj = strlist.map(item => RegExp(item, "i"))
-  //dir = PsortX
-  dir = strs.indexOf("<") != -1 ? -1:1
-  var arr =  new Array(strlist.length+1);   //表格有n行
-  for(var i = 0;i < arr.length; i++){
-    arr[i] = [];    //每行有列
+function Sort_KWD(entries, ascending, descending) {
+  var groups = sortPatterns.map(() => [])
+  var rest = []
+  for (var entry of entries) {
+    var i = 0
+    while (i < sortPatterns.length && !sortPatterns[i].test(entry.row)) i++
+    if (i == groups.length) rest.push(entry)
+    else groups[i].push(entry)
   }
-  for (var i =0; i<cnt.length ; i++) {
-    var matched = false
-    for (var j=0; j<strlist.length ; j++){
-      if(regj[j].test(getRow(cnt[i]))) {
-        arr[j].push(cnt[i])
-        matched = true
-        break
-      } 
-    }
-    if (!matched){
-      arr[strlist.length].push(cnt[i]) } // 不匹配项
+  if (PsortX == 1 || PsortX == -1) {
+    for (var group of groups) group.sort(PsortX == 1 ? ascending : descending)
   }
-  //console.log(arr)
-  if (PsortX == -1) arr.forEach(item => item.sort(descending))
-  if (PsortX == 1) arr.forEach(item => item.sort(ascending))
-  return MixArr(arr, dir, ascending, descending)
+  rest.sort(sortReverse ? descending : ascending)
+  groups.push(rest)
+  if (sortReverse) groups.reverse()
+  var offset = 0
+  for (var group of groups) for (var entry of group) entries[offset++] = entry
+  return entries
 }
-
-function MixArr(cnt, dir, ascending, descending) {
-  var cnt0=[]
-  for (var i=0; i<cnt.length-1; i++){
-    //console.log(dir)
-    cnt0 = dir ==1? cnt0.concat(cnt[i]):cnt0.concat(cnt[cnt.length-2-i])
-  }
-  cnt0 = dir ==1? cnt0.concat(cnt[cnt.length-1].sort(ascending)):(cnt[cnt.length-1].sort(descending)).concat(cnt0)
-  return cnt0
-}
-
 
 // 只编译一次重命名操作，仍按参数顺序逐项应用。
 function CompileRename(parameters) {
@@ -6024,7 +6184,8 @@ function emoji_del(str) {
 
 //为节点名添加 emoji
 function get_emoji(emojip, sname) {
-   var Lmoji = { 
+  if (!get_emoji.dict) {
+   var Lmoji = {
     "🏳️‍🌈": ["流量", "套餐", "剩余", "重置", "到期" , "时间", "应急", "过期", "Bandwidth", "expire", "Traffic", "traffic"],
     "🇴🇲": ["阿曼", " OM "],
     "🇦🇩": ["安道尔","安道爾", "Andorra"],
@@ -6176,17 +6337,16 @@ function get_emoji(emojip, sname) {
     "🇬🇫": ["法屬圭亞那","法属圭亚那"],
     "🇹🇹": ["特立尼达和多巴哥","特立尼達和多巴哥"]
   }
-    str1 = JSON.stringify(Lmoji)
-    aa = JSON.parse(str1)
-    bb = JSON.parse(str1.replace(/🇹🇼/g, " 🇨🇳"))
-    var cnt = emojip ==1? aa:bb;
+    get_emoji.dict = [Lmoji, JSON.parse(JSON.stringify(Lmoji).replace(/🇹🇼/g, " 🇨🇳"))]
+  }
+    var cnt = get_emoji.dict[emojip == 1 ? 0 : 1]
     var flag = 0;
     for (var key in cnt) {
-        dd = cnt[key]
-        for (i in dd) {
+        var dd = cnt[key]
+        for (var i in dd) {
             if (sname.indexOf(dd[i]) != -1) {
                 flag = 1;
-                nname = key + " " + sname.replace(/[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF]/g, "").trim(); // use regex to remove the original flag
+                var nname = key + " " + sname.replace(/[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF]/g, "").trim(); // use regex to remove the original flag
                 return [nname,key]
             }
         }
@@ -6239,16 +6399,16 @@ function Surge2QX(conf, sources, rawLine) {
       }
       continue
     }
-    var protocol = row.split("=")[1].split(",")[0].trim()
+    var protocol = row.split("=")[1].split(",")[0].trim().toLowerCase()
     var node = ""
     var skippedBefore = PNS
     try {
       if (isLoon) node = Loon2QX(row, source)
       else if (protocol == "trojan") node = Strojan2QX(row)
-      else if (protocol == "http" || protocol == "https") node = Shttp2QX(row)
+      else if (protocol == "http" || protocol == "https") node = SurgeProxyQX(row, protocol)
       else if (protocol == "vmess") node = SVmess2QX(row)
       else if (protocol == "ss") node = SSS2QX(row)
-      else if (protocol == "socks5" || protocol == "socks5-tls") node = SS52QX(row)
+      else if (protocol == "socks5" || protocol == "socks5-tls") node = SurgeProxyQX(row, protocol)
       else if (protocol == "custom") node = SCT2QX(row)
       else if (protocol == "anytls") {
         if (!(version > 913)) {
@@ -6355,8 +6515,8 @@ function SVmess2QX(content) {
 
 // 用于过滤非节点部分（比如整份配置中其它内容）
 function isSurge(content) {
-  var match = /^(?!\s*[#;\/\[])[^=\n]+=\s*([a-z][\w-]*)\s*,/.exec(content)
-  return !!match && ["http", "https", "ss", "trojan", "vmess", "custom", "socks5", "socks5-tls", "anytls", "wireguard", "tuic"].includes(match[1])
+  var match = /^(?!\s*[#;\/\[])[^=\n]+=\s*([a-z][\w-]*)\s*,/i.exec(content)
+  return !!match && ["http", "https", "ss", "trojan", "vmess", "custom", "socks5", "socks5-tls", "anytls", "wireguard", "tuic"].includes(match[1].toLowerCase())
 }
 
 // 用于参数检查
@@ -6369,12 +6529,18 @@ function paraCheck(content, para) {
     return content.split(para+"=")[1].split(",")[0].trim()
   }
 }
+function SurgePassword(row) {
+  var value = ProxyOption(row, "password")
+  if (!LegacyNodeValue(value)) NodeInvalid("代理密码缺失或无效")
+  return "password=" + value
+}
+
 //surge中 trojan 类型转换
 function Strojan2QX(content) {
   var cnt = content;
   var tag = "tag=" + cnt.split("=")[0].trim();
   var ipport = cnt.split(",")[1].trim() + ":" + cnt.split(",")[2].trim();
-  var pwd = "password=" + cnt.split("password")[1].split(",")[0].split("=")[1].trim();
+  var pwd = SurgePassword(cnt)
   var ptls = "over-tls=true";
   var ptfo = paraCheck(cnt, "tfo") == "true" ? "fast-open=true" : "fast-open=false";
   var pverify = TLSCertParam(Pcert0, TLSFromProxyLine(cnt));
@@ -6391,7 +6557,7 @@ function SATS2QX(content) {
     var cnt = content;
     var tag = "tag=" + cnt.split("=")[0].trim();
     var ipport = cnt.split(",")[1].trim() + ":" + cnt.split(",")[2].trim();
-    var pwd = "password=" + cnt.split("password")[1].split(",")[0].split("=")[1].trim();
+    var pwd = SurgePassword(cnt)
     var ptls = "over-tls=true";
     //var ptfo = paraCheck(cnt, "tfo") == "true" ? "fast-open=true" : "fast-open=false";
     var pverify = TLSCertParam(Pcert0, TLSFromProxyLine(cnt));
@@ -6407,42 +6573,38 @@ function SATS2QX(content) {
 }
 
 
-// surge 中的 http 类型
-function Shttp2QX(content) {
-  var cnt = content;
-  var tag = "tag=" + cnt.split("=")[0].trim();
-  var ipport = cnt.split(",")[1].trim() + ":" + cnt.split(",")[2].trim();
-  var puname = cnt.indexOf("username") != -1 ? "username=" + cnt.split("username")[1].split(",")[0].split("=")[1].trim() : "";
-  var pwd = cnt.indexOf("password") != -1 ? "password=" + cnt.split("password")[1].split(",")[0].split("=")[1].trim() : "";
-  var ptls = cnt.split("=")[1].split(",")[0].trim() == "https" ? "over-tls=true" : "over-tls=false";
-  var ptfo = paraCheck(cnt, "tfo") == "true" ? "fast-open=true" : "fast-open=false";
-  if (ptls == "over-tls=true") {
-    var pverify = TLSCertParam(Pcert0, TLSFromProxyLine(cnt));
-    var ptls13 = paraCheck(cnt, "tls13") == "true" ? "tls13=true" : "tls13=false";
-    var sni = ProxyTLSHost(cnt)
-    ptls = ptls + (sni ? ", tls-host=" + sni : "") + ", " + pverify + ", " + ptls13
+// Surge HTTP(S) 和 SOCKS5 共用位置或命名认证字段。
+function SurgeProxyQX(cnt, protocol) {
+  var start = cnt.indexOf("=")
+  var fields = SplitLoonFields(cnt.slice(start + 1), "Surge")
+  if (!fields[1]) NodeInvalid("代理地址为空")
+  NodePort(fields[2])
+  var parts = [fields[1] + ":" + fields[2]]
+  var options = fields.slice(3)
+  var credentials = {}
+  if (options.length >= 2 && !/^[a-z][\w-]*\s*=/i.test(options[0])) {
+    credentials.username = LoonUnquote(options.shift(), "Surge")
+    credentials.password = LoonUnquote(options.shift(), "Surge")
   }
-  var nserver = puname != "" ? "http= " + [ipport, puname, pwd, ptls, ptfo, tag].join(", ") : "http= " + [ipport, ptls, ptfo, tag].join(", ");
-  return nserver
-}
-
-// surge 中的 socks5 类型
-function SS52QX(content) {
-  var cnt = content;
-  var tag = "tag=" + cnt.split("=")[0].trim();
-  var ipport = cnt.split(",")[1].trim() + ":" + cnt.split(",")[2].trim();
-  var puname = cnt.indexOf("username") != -1 ? "username=" + cnt.split("username")[1].split(",")[0].split("=")[1].trim() : "";
-  var pwd = cnt.indexOf("password") != -1 ? "password=" + cnt.split("password")[1].split(",")[0].split("=")[1].trim() : "";
-  var ptls = cnt.split("=")[1].split(",")[0].trim() == "socks5-tls" ? "over-tls=true" : "over-tls=false";
-  var ptfo = paraCheck(cnt, "tfo") == "true" ? "fast-open=true" : "fast-open=false";
-  if (ptls == "over-tls=true") {
-    var pverify = TLSCertParam(Pcert0, TLSFromProxyLine(cnt));
-    var ptls13 = paraCheck(cnt, "tls13") == "true" ? "tls13=true" : "tls13=false";
-    var sni = ProxyTLSHost(cnt)
-    ptls = ptls + (sni ? ", tls-host=" + sni : "") + ", " + pverify + ", " + ptls13
+  for (var option of options) {
+    var pair = /^(username|password)\s*=\s*(.*)$/i.exec(option)
+    if (pair) credentials[pair[1].toLowerCase()] = LoonUnquote(pair[2], "Surge")
   }
-  var nserver = puname != "" ? "socks5= " + [ipport, puname, pwd, ptls, ptfo, tag].join(", ") : "socks5= " + [ipport, ptls, ptfo, tag].join(", ");
-  return nserver
+  for (var key of ["username", "password"]) {
+    if (credentials[key] === undefined) continue
+    if (credentials[key] && !LegacyNodeValue(credentials[key])) NodeInvalid("代理认证字段含无法保留的分隔符")
+    parts.push(key + "=" + credentials[key])
+  }
+  var settings = "," + options.join(",")
+  var tls = protocol == "https" || protocol == "socks5-tls"
+  parts.push("over-tls=" + tls)
+  if (tls) {
+    var sni = ProxyTLSHost(settings)
+    if (sni) parts.push("tls-host=" + sni)
+    parts.push(TLSCertParam(Pcert0, TLSFromProxyLine(settings)), "tls13=" + (ProxyOption(settings, "tls13") == "true"))
+  }
+  parts.push("fast-open=" + (ProxyOption(settings, "tfo") == "true"), "tag=" + cnt.slice(0, start).trim())
+  return (protocol.startsWith("http") ? "http= " : "socks5= ") + parts.join(", ")
 }
 
 function IsTailscaleProxy(row) {
@@ -6492,8 +6654,11 @@ function ReadLoonOptions(parts, format = "Loon") {
   for (var part of parts) {
     if (!part) continue
     var pair = /^([a-z][\w-]*)\s*[:=]\s*(.*)$/i.exec(part)
-    if (!pair || pair[1].toLowerCase() in options) NodeInvalid(format + " 参数无效或重复")
-    options[pair[1].toLowerCase()] = LoonUnquote(pair[2], format)
+    if (!pair) NodeInvalid(format + " 参数无效或重复")
+    var key = pair[1].toLowerCase()
+    var value = LoonUnquote(pair[2], format)
+    if (options[key] && value && options[key] !== value) NodeInvalid(format + " 参数无效或重复")
+    if (value || !(key in options)) options[key] = value
   }
   return options
 }
@@ -6695,7 +6860,8 @@ function Loon2QX(line, source) {
     if (sni) fields.push("tls-host=" + sni)
   } else {
     var tls = NodeBool(options["over-tls"], type == "trojan" || type == "anytls")
-    var network = (options.transport || (NodeBool(options.ws, false) ? "ws" : "tcp")).toLowerCase()
+    var network = NodeTransport(options.transport || (NodeBool(options.ws, false) ? "ws" : "tcp"))
+    if (network == "wss") { network = "ws"; tls = true }
     if (network == "http" && type == "trojan") network = "ws"
     if (!["tcp", "ws", "http"].includes(network) || type == "anytls" && network != "tcp") {
       return NodeTransportSkip(type, network, source)
@@ -6708,17 +6874,17 @@ function Loon2QX(line, source) {
     var obfs = network == "ws" ? tls ? "wss" : "ws" : network == "http" ? "http" : ""
     if (!obfs && tls) fields.push(type == "vmess" || type == "vless" ? "obfs=over-tls" : "over-tls=true")
     if (obfs) fields.push("obfs=" + obfs)
-    var sni = LoonTLSFields(options, tls, host, LoonSNI(options), fields)
     var legacyHost = (options["ws-headers"] ?? "").match(/^Host:\s*([^,]+)$/i)?.[1]
-    if (options["ws-headers"] && (!legacyHost || options.host && options.host != legacyHost)) {
-      NodeInvalid("无法等价保留 Loon WebSocket 请求头")
-    }
     var wsHost = options.host || legacyHost
+    var sni = LoonSNI(options)
+    if (obfs == "wss" && !options["public-key"] && !options["tls-cert-sha256"] && !options["tls-pubkey-sha256"]) {
+      var wss = ShareWebSocketTLS(sni, wsHost, LoonVerification(options), Pcert0, source, type)
+      sni = wss.host
+      if (wss.verification && !/^(true|false)$/.test(wss.verification)) options["server-cert-verify-name"] = wss.verification
+    }
+    sni = LoonTLSFields(options, tls, host, sni, fields)
     var overHost = obfs == "wss" ? TLSWebSocketHost(sni, wsHost) : TLSHostValue(sni || wsHost)
     if (overHost) fields.push((obfs || type == "vmess" || type == "vless" ? "obfs-host=" : "tls-host=") + overHost)
-    if (options.path && options["ws-path"] && options.path != options["ws-path"]) {
-      NodeInvalid("Loon 传输路径设置冲突")
-    }
     var path = options.path || options["ws-path"]
     if (path && obfs) fields.push("obfs-uri=" + LoonSafeOption(path))
     if (type == "vmess") {
@@ -6781,6 +6947,12 @@ function ValidateClashNode(node, source) {
   if (type == "ss") {
     var plugin = node.plugin
     var options = node["plugin-opts"]
+    if (typeof plugin == "string") plugin = plugin.trim().toLowerCase()
+    if (options && typeof options.mode == "string") {
+      var mode = options.mode.trim().toLowerCase()
+      if (mode == "wss") options.tls = true
+      options.mode = /^(ws|wss)$/.test(mode) ? "websocket" : mode
+    }
     if (plugin || options) {
       var modes = !plugin || /^(?:obfs|simple-obfs|obfs-local)$/.test(plugin) ? ["http", "tls"] : []
       if (!plugin || plugin == "v2ray-plugin") modes.push("websocket")
@@ -6799,7 +6971,11 @@ function ValidateClashNode(node, source) {
     NodeInvalid("无法等价保留 Clash VLESS 的 Encryption 设置")
   }
   if (type == "vmess" || type == "trojan" || type == "vless") {
-    var network = node.network || "tcp"
+    var network = NodeTransport(node.network)
+    if (network == "wss") { network = "ws"; node.tls = true }
+    node.network = network
+    if (type == "trojan") node.sni ||= node.servername
+    else node.servername ||= node.sni
     var supported = type == "vmess" ? ["tcp", "ws", "http"] : ["tcp", "ws"]
     if (!supported.includes(network)) return NodeTransportSkip(type, network, source)
     if (network == "http" && node.tls) {
@@ -6808,6 +6984,16 @@ function ValidateClashNode(node, source) {
     var wsOptions = node["ws-opts"]
     if (network == "ws" && wsOptions && NodeBool(wsOptions["v2ray-http-upgrade"], false)) {
       return NodeTransportSkip(type, "httpupgrade", source)
+    }
+    if (network == "ws" && (node.tls || type == "trojan") && !node["reality-opts"]) {
+      var key = type == "trojan" ? "sni" : "servername"
+      var host = ClashTransportHost(wsOptions?.headers, "WebSocket") || ClashTransportHost(node["ws-headers"], "WebSocket")
+      if (host && node[key] && host != node[key]) {
+        var verification = TLSFromSkipVerify(node["skip-cert-verify"], node["name-cert-verify"])
+        var wss = ShareWebSocketTLS(node[key], host, verification, Pcert0, source, type)
+        node[key] = wss.host
+        if (wss.verification != verification) node["name-cert-verify"] = wss.verification
+      }
     }
   }
   return true
@@ -6924,7 +7110,7 @@ function ReadOutboundJSON(text) {
 
 function OutboundEndpoint(record, peer, user, xray) {
   if (!peer || !user || typeof user != "object" || Array.isArray(user)) NodeInvalid("出站用户字段无效")
-  var protocol = xray ? record.protocol : record.type
+  var protocol = (xray ? record.protocol : record.type).trim().toLowerCase()
   var type = protocol == "shadowsocks" ? "ss" : protocol == "socks" ? "socks5" : protocol
   if (!["ss", "vmess", "vless", "trojan", "anytls", "http", "socks5", "hysteria2"].includes(type)) {
     NodeInvalid(unsupportedProtocolMessage)
@@ -6936,14 +7122,16 @@ function OutboundEndpoint(record, peer, user, xray) {
   if (type == "vless" && !(version >= 821)) NodeInvalid("需要 Quantumult X build 821+")
   if (type == "socks5" && record.version && !/^5$/.test(record.version)) NodeInvalid("仅支持 SOCKS5")
   var stream = xray ? record.streamSettings || {} : {}
-  var security = stream.security || "none"
+  var security = String(stream.security || "none").trim().toLowerCase()
   if (typeof stream != "object" || Array.isArray(stream) ||
       [record.transport, record.tls].some(value => value != null && (typeof value != "object" || Array.isArray(value))))
     NodeInvalid("出站传输或 TLS 字段无效")
   var reality = xray ? security == "reality" && stream.realitySettings : record.tls?.reality?.enabled && record.tls.reality
   var tls = xray ? reality || stream.tlsSettings || {} : record.tls || {}
   var implicit = ["trojan", "anytls", "hysteria2"].includes(type)
-  var enabled = xray ? security != "none" || implicit && stream.security == null : NodeBool(tls.enabled, implicit)
+  var network = NodeTransport(xray ? stream.network : record.transport?.type)
+  var enabled = network == "wss" || (xray ? security != "none" || implicit && stream.security == null : NodeBool(tls.enabled, implicit))
+  if (network == "wss") network = "ws"
   if (typeof tls != "object" || Array.isArray(tls) || (implicit || reality) && !enabled || !["none","tls","reality"].includes(security) ||
       security == "reality" && !reality || reality && !["vless","vmess","trojan"].includes(type) ||
       enabled && type == "ss" || tls.disable_sni || tls.ech?.enabled || tls.certificate?.length || tls.certificate_path ||
@@ -6952,8 +7140,6 @@ function OutboundEndpoint(record, peer, user, xray) {
       tls.pinnedPeerCertificateSha256?.length || tls.certificates?.length || tls.verifyPeerCertByName) {
     NodeInvalid("无法等价保留出站 TLS 或证书设置")
   }
-  var network = xray ? stream.network || "tcp" : record.transport?.type || "tcp"
-  if (network == "raw") network = "tcp"
   if (network != "tcp" && (network != "ws" || !["vmess", "vless", "trojan"].includes(type))) {
     NodeInvalid("当前目标格式无法保留出站传输方式")
   }
@@ -6978,9 +7164,7 @@ function OutboundEndpoint(record, peer, user, xray) {
     var ws = xray ? stream.wsSettings || {} : record.transport
     var headers = ws.headers ?? {}
     if (ws.host) {
-      var existing = headers.Host || headers.host
-      if (existing && existing != ws.host) NodeInvalid("WebSocket Host 设置冲突")
-      if (!existing) headers = {...headers, Host: ws.host}
+      headers = {...headers, Host: ws.host}
     }
     node["ws-opts"] = {path: ws.path, headers, "max-early-data": ws.max_early_data}
   }
@@ -7029,7 +7213,8 @@ function OutboundRows(records) {
   for (var record of records) {
     var xray = typeof record?.protocol == "string"
     var type = xray ? record.protocol : record?.type
-    if (typeof type == "string" && type.toLowerCase() == "tailscale") {
+    if (typeof type == "string") type = type.trim().toLowerCase()
+    if (type == "tailscale") {
       hasTailscale = true
       continue
     }
@@ -7106,6 +7291,17 @@ function ClashNodeRows(bb, sources, origins, records, directCount) {
     try {
       var node = bb[i]
       typecc = node && node.type
+      if (typeof typecc == "string") {
+        typecc = typecc.trim().toLowerCase()
+        if (typecc == "shadowsocks") typecc = "ss"
+        if (typecc == "shadowsocksr") typecc = "ssr"
+        if (typecc != node.type) node = {...node, type: typecc}
+      }
+      if (typeof typecc == "string" && /^(?:https?|socks5(?:-tls)?)$/i.test(typecc)) {
+        var encrypted = /^(?:https|socks5-tls)$/i.test(typecc)
+        typecc = /^http/i.test(typecc) ? "http" : "socks5"
+        node = {...node, type: typecc, tls: encrypted || node.tls}
+      }
       if (typeof typecc == "string" && typecc.toLowerCase() == "tailscale") {
         hasTailscale = true
         continue
@@ -7140,10 +7336,8 @@ function ClashNodeRows(bb, sources, origins, records, directCount) {
         node = CV2QX(node)
       } else if (typecc == "trojan"){
         node = CT2QX(node)
-      } else if (typecc == "http"){
-        node = CH2QX(node)
-      } else if (typecc == "socks5"){
-        node = CS52QX(node)
+      } else if (typecc == "http" || typecc == "socks5"){
+        node = ClashProxyQX(node)
       } else if (typecc == "vless"){
         node = CVL2QX(node)
       } else if (typecc == "anytls") {
@@ -7208,6 +7402,10 @@ function ClashNameFix(name) {
     });
 }
 
+function ValidRealityKey(key) {
+  return typeof key == "string" && /^(?:[A-Za-z0-9+/]{43}|[A-Za-z0-9_-]{43})=?$/.test(key)
+}
+
 function ClashReality(node, format = "Clash", wsHost) {
   var reality = node["reality-opts"]
   if (reality === undefined || reality && typeof reality == "object" &&
@@ -7225,7 +7423,7 @@ function ClashReality(node, format = "Clash", wsHost) {
   }
   var key = reality["public-key"]
   var shortId = reality["short-id"]
-  if (typeof key != "string" || !/^(?:[A-Za-z0-9+/]{43}|[A-Za-z0-9_-]{43})=?$/.test(key) ||
+  if (!ValidRealityKey(key) ||
       shortId !== undefined && (typeof shortId != "string" || !/^(?:[a-f\d]{2}){0,8}$/i.test(shortId))) {
     NodeInvalid(format + " REALITY 公钥或 Short ID 格式无效")
   }
@@ -7258,22 +7456,19 @@ function ClashTransportHost(headers, network) {
   if (typeof headers != "object" || Array.isArray(headers)) NodeInvalid("Clash " + network + " 请求头无效")
   var keys = Object.keys(headers)
   if (!keys.length) return ""
-  if (keys.length != 1 || keys[0].toLowerCase() != "host") {
-    NodeInvalid("无法等价保留 Clash " + network + " 的自定义请求头")
-  }
-  var value = headers[keys[0]]
-  if (network == "HTTP" && Array.isArray(value) && value.length == 1) value = value[0]
+  var key = keys.includes("Host") ? "Host" : keys.find(key => key.toLowerCase() == "host")
+  if (network == "HTTP" && (!key || keys.length != 1)) NodeInvalid("无法等价保留 Clash HTTP 的自定义请求头")
+  if (!key) return ""
+  var value = headers[key]
+  if (Array.isArray(value) && value.length == 1) value = value[0]
   return TLSHostValue(value)
 }
 
 function ClashWebSocket(node) {
   var options = node["ws-opts"] ?? {}
   if (typeof options != "object" || Array.isArray(options)) NodeInvalid("Clash WebSocket 参数无效")
-  if (options["max-early-data"] != null && !/^(?:0)?$/.test(String(options["max-early-data"]))) {
-    NodeInvalid("无法等价保留 Clash WebSocket Early Data")
-  }
-  var host = ClashTransportHost(options.headers, "WebSocket")
-  var legacyHost = ClashTransportHost(node["ws-headers"], "WebSocket")
+  // 优先现行配置，旧字段只补缺。附加请求头与 Early Data 不阻断普通 WebSocket。
+  var host = ClashTransportHost(options.headers, "WebSocket") || ClashTransportHost(node["ws-headers"], "WebSocket")
   function normalizePath(value) {
     if (!value) return value
     if (!NodeSafeValue(value) || /\s/.test(value)) NodeInvalid("Clash WebSocket 路径无法安全表示")
@@ -7282,13 +7477,7 @@ function ClashWebSocket(node) {
     if (absolute) value = absolute[1]
     return value.startsWith("/") ? value : "/" + value
   }
-  var path = normalizePath(options.path)
-  var legacyPath = normalizePath(node["ws-path"])
-  if (host && legacyHost && host.toLowerCase() != legacyHost.toLowerCase() ||
-      path && legacyPath && path != legacyPath) {
-    NodeInvalid("Clash WebSocket 的现行与旧式设置冲突")
-  }
-  return {host: host || legacyHost, path: path || legacyPath}
+  return {host, path: normalizePath(options.path || node["ws-path"])}
 }
 
 function ClashHTTPTransport(node) {
@@ -7300,6 +7489,11 @@ function ClashHTTPTransport(node) {
     NodeInvalid("无法等价保留 Clash HTTP 传输的路径设置")
   }
   return {host: ClashTransportHost(options.headers, "HTTP"), path: paths[0]}
+}
+
+// 旧式可选开关允许字符串写法，未知值按未开启处理，不丢弃整条节点。
+function ClashSwitch(value) {
+  return /^(?:true|1|yes|on)$/i.test(String(value).trim())
 }
 
 function ClashUDP(node) {
@@ -7314,8 +7508,10 @@ function CSS2QX(cnt) {
   pwd = "password=" + cnt.password
   mtd = "method="+ cnt.cipher
   udp = ClashUDP(cnt)
-  uot = cnt["udp-over-tcp"] ?  "udp-over-tcp=true" : "udp-over-tcp=false"
-  tfo = cnt.tfo ? "fast-open=true" : "fast-open=false"
+  var uotVersion = String(cnt["udp-over-tcp-version"]).trim()
+  uot = "udp-over-tcp=" + (ClashSwitch(cnt["udp-over-tcp"]) ?
+    (/^[12]$/.test(uotVersion) ? "sp.v" + uotVersion : "true") : "false")
+  tfo = "fast-open=" + ClashSwitch(cnt.tfo)
   obfs = cnt["plugin-opts"] ? "obfs=" + cnt["plugin-opts"].mode : ""
   ohost = cnt["plugin-opts"] && cnt["plugin-opts"].host ? "obfs-host=" + cnt["plugin-opts"].host : ""
   ouri = ""
@@ -7338,7 +7534,7 @@ function CSSR2QX(cnt) {
   pwd = "password=" + cnt.password
   mtd = "method="+ cnt.cipher
   udp = ClashUDP(cnt)
-  tfo = cnt.tfo ? "fast-open=true" : "fast-open=false"
+  tfo = "fast-open=" + ClashSwitch(cnt.tfo)
   prot = "ssr-protocol=" + cnt.protocol
   ohost=""
   ppara=""
@@ -7377,7 +7573,7 @@ function CV2QX(cnt) {
   pwd = "password=" + cnt.uuid
   mtd = "method=" + cipher
   udp = ClashUDP(cnt)
-  tfo = cnt.tfo ? "fast-open=true" : "fast-open=false"
+  tfo = "fast-open=" + ClashSwitch(cnt.tfo)
   obfs = ""
   if (cnt.network == "ws" && cnt.tls) {
     obfs = "obfs=wss"
@@ -7419,7 +7615,7 @@ function CT2QX(cnt) {
   cert = reality ? "" : ClashTLSCert(cnt)
   tls13 = reality ? "" : PTls13 == 1 ? "tls13=true" : "tls13=false"
   udp = ClashUDP(cnt)
-  tfo = cnt.tfo ? "fast-open=true" : "fast-open=false"
+  tfo = "fast-open=" + ClashSwitch(cnt.tfo)
   if (cnt.network=="ws") { //wss类型
     otls = "obfs=wss"
     var transport = ClashWebSocket(cnt)
@@ -7445,39 +7641,30 @@ function CTLS2QX(cnt) {
   ohost = sni ? "tls-host=" + sni : ""
   cert = ClashTLSCert(cnt)
   pudp = ClashUDP(cnt)
-  node = "anytls="+[ipt, pwd, otls, ohost, pudp, cert, tag].filter(Boolean).join(", ")
+  var tfo = cnt.tfo === undefined ? "" : "fast-open=" + ClashSwitch(cnt.tfo)
+  node = "anytls="+[ipt, pwd, otls, ohost, pudp, cert, tfo, tag].filter(Boolean).join(", ")
   //console.log(node)
   return node
 }
 
-// Clash http
-function CH2QX(cnt){
-  var tag, ipt, uname, pwd, tls, cert, node
-    tag = "tag="+ClashNameFix(cnt.name)
-    ipt = cnt.server+":"+cnt.port
-    uname = cnt.username ? "username=" + cnt.username : ""
-    pwd = cnt.password && typeof(cnt.password) == "string" ? "password=" + cnt.password : ""
-    tls = cnt.tls ? "over-tls=true" : ""
-    var sni = cnt.tls && TLSHostValue(cnt.sni)
-    cert = cnt.tls ? ClashTLSCert(cnt) : ""
-    node = "http="+[ipt, uname, pwd, tls, sni ? "tls-host=" + sni : "", cert, tag].filter(Boolean).join(", ")
-    //console.log(node)
-    return node
-}
-
-// Clash socks5
-function CS52QX(cnt){
-  var tag, ipt, uname, pwd, tls, cert, node
-    tag = "tag="+ClashNameFix(cnt.name)
-    ipt = cnt.server+":"+cnt.port
-    uname = cnt.username ? "username=" + cnt.username : ""
-    pwd = cnt.password && typeof(cnt.password) == "string" ? "password=" + cnt.password : ""
-    tls = cnt.tls ? "over-tls=true" : ""
-    var sni = cnt.tls && TLSHostValue(cnt.sni)
-    cert = cnt.tls ? ClashTLSCert(cnt) : ""
-    node = "socks5="+[ipt, uname, pwd, tls, sni ? "tls-host=" + sni : "", cert, tag].filter(Boolean).join(", ")
-    //console.log(node)
-    return node
+// Clash / Stash HTTP(S)、SOCKS5 共用认证和 TLS 字段。
+function ClashProxyQX(cnt) {
+  var parts = [cnt.server + ":" + cnt.port]
+  for (var key of ["username", "password"]) {
+    var value = cnt[key]
+    if (value == null || value === "") continue
+    if (!LegacyNodeValue(value)) NodeInvalid("代理认证字段含无法保留的分隔符")
+    parts.push(key + "=" + value)
+  }
+  if (cnt.tls) {
+    parts.push("over-tls=true")
+    var sni = TLSHostValue(cnt.sni ?? cnt.servername)
+    if (sni) parts.push("tls-host=" + sni)
+    parts.push(ClashTLSCert(cnt))
+  }
+  if (cnt.tfo !== undefined) parts.push("fast-open=" + ClashSwitch(cnt.tfo))
+  parts.push("tag=" + ClashNameFix(cnt.name))
+  return cnt.type + "=" + parts.filter(Boolean).join(", ")
 }
 
 // clash vless type ,2026-01-07
@@ -7493,7 +7680,7 @@ function CVL2QX(cnt){
   pwd = "password=" + cnt.uuid
   mtd = "method=none" //cnt.cipher
   udp = ClashUDP(cnt)
-  tfo = cnt.tfo ? "fast-open=true" : "fast-open=false"
+  tfo = "fast-open=" + ClashSwitch(cnt.tfo)
   obfs = ""
   if (cnt.network == "ws" && cnt.tls) {
     obfs = "obfs=wss"
@@ -7529,12 +7716,10 @@ function XTFO(cnt, ptfo) {
 
 // udp-over-tcp=true  开启
 function UOT(cnt) {
-  cnts=cnt.replace(/\s*/g,"")
-  if(/^shadowsocks=/.test(cnts)) {
-    cnt= cnts.indexOf("udp-over-tcp")!=-1? cnt.replace(/udp-over-tcp\s*\=\s*false/g,"udp-over-tcp=true") : cnt+", udp-over-tcp=true"
-    
-  }
-  return cnt
+  if (!/^shadowsocks\s*=/.test(cnt)) return cnt
+  var [fields, name] = NodeTagParts(cnt)
+  if (/,\s*udp-over-tcp\s*=\s*(?:true|sp\.v[12])\s*,/i.test(fields)) return cnt
+  return SetNodeField(fields, "udp-over-tcp", "true") + name
 }
 
 //比较完美的一款 base64 encode/decode 工具
