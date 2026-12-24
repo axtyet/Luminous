@@ -37,11 +37,12 @@ MAPPINGS = [
     ("DualSubs/YouTube", "main", "DualSubs/YouTube"),
     ("DualSubs/Universal", "main", "DualSubs/Universal"),
     ("DualSubs/BoxJs", "main", "DualSubs/BoxJS"),
+    ("fkingikelee/fkikelee", "main", "Kelee"),
 ]
 
 AUTHORS = [
     "ACL4SSR", "BiliUniverse", "Cats-Team", "DivineEngine", "DualSubs",
-    "Fokit", "Guding88", "KOP-XIAO", "KeLee", "Keywos", "Maasea", "Moli-X",
+    "Fokit", "Guding88", "KOP-XIAO", "KeLee", "Kelee", "Keywos", "Maasea", "Moli-X",
     "NobyDa", "Peng-YM", "Repcz", "RuCu6", "VirgilClyne", "Yu9191",
     "app2smile", "chavyleung", "chxm1023", "cyz_13724", "ddgksf2013",
     "deezertidal", "evilbutcher", "ios_rule_script", "limbopro",
@@ -60,7 +61,7 @@ def build_subs():
                              f"axtyet/Luminous/{kind}upstream/{a}/"))
                 subs.append((f"axtyet/{repo}/{kind}{a}",
                              f"axtyet/Luminous/{kind}upstream/{a}"))
-    subs.append(("axtyet/Luminous/main/lists/Adblock.list",
+    subs.append(("axtyet/Luminous/main/Adblock.list",
                  "axtyet/Luminous/main/lists/Adblock.list"))
     # upstream links -> Luminous mirror
     for repo, branch, target in MAPPINGS:

@@ -22,6 +22,7 @@ Script 收集：上游仓库镜像，每小时自动同步。脚本内引用链�
 | `upstream/DualSubs` | DualSubs 的 YouTube / Universal / BoxJs |
 | `upstream/Fokit` | [FoKit/Scripts](https://github.com/FoKit/Scripts) |
 | `upstream/KOP-XIAO` | [KOP-XIAO/QuantumultX](https://github.com/KOP-XIAO/QuantumultX) |
+| `upstream/Kelee` | [fkingikelee/fkikelee](https://github.com/fkingikelee/fkikelee) |
 | `upstream/Maasea` | [Maasea/sgmodule](https://github.com/Maasea/sgmodule) |
 | `upstream/Moli-X` | [Moli-X/Resources](https://github.com/Moli-X/Resources) |
 | `upstream/NobyDa` | [NobyDa/Script](https://github.com/NobyDa/Script) |
