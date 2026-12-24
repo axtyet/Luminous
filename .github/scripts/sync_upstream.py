@@ -55,7 +55,8 @@ def main():
         print("removed legacy", legacy)
     changed = rewrite_tree("upstream")
     print(f"done: {ok} synced, {fail} failed, {changed} files rewritten")
-    return 0 if fail == 0 else 1
+    # partial failures must not block committing the rest
+    return 0 if ok > 0 else 1
 
 if __name__ == "__main__":
     sys.exit(main())

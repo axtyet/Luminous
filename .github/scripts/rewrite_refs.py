@@ -30,7 +30,7 @@ MAPPINGS = [
     ("blackmatrix7/ios_rule_script", "master", "ios_rule_script"),
     ("limbopro/Adblock4limbo", "main", "limbopro"),
     ("app2smile/rules", "master", "app2smile"),
-    ("Repcz/Tool", "main", "Repcz"),
+    ("Repcz/Tool", "X", "Repcz"),
     ("Cats-Team/AdRules", "main", "Cats-Team"),
     ("Moli-X/Resources", "main", "Moli-X"),
     ("Maasea/sgmodule", "master", "Maasea"),
