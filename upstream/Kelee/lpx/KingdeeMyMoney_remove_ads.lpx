@@ -1,27 +1,35 @@
 #!name=随手记去广告
 #!desc=移除开屏广告、神象云账本内部广告、我的页面广告，移除社区入口。
 #!openUrl=https://apps.apple.com/app/id372353614
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/KingdeeMyMoney.png
+#!icon=https://hub.kelee.one/icons/app/KingdeeMyMoney.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 开屏广告
 request if ${url} ~= /^https:\/\/tg\.feidee\.com\/online_ad\/api\/search\.do$/i then reject_dict(200)
 
+# 首页 - 为您推荐
 request if ${url} ~= /^https:\/\/yunmk\.feidee\.net\/cab-market-ws\/market\/v2\/contents$/i then reject_dict(200)
 
+# 神象云账本 - 推广通知横幅
 request if ${url} ~= /^https:\/\/tg\.feidee\.com\/vis-ad-engine-ws\/api\/v2\/ads\/.+esultNum/i then reject_dict(200)
 
+# 神象云账本 - 顶部服务、客服入口
+# https://yun.feidee.net/cab-query-ws/v1/comet/artifact/store?path=/cul/screen/Home&ca=897293034467459072
 
+# 社区入口
 request if ${url} ~= /^https:\/\/api\.feidee\.net\/v1\/configs\/client\/configs/i then reject(404)
 
+# 其他广告 - 暂无有效广告数据
 request if ${url} ~= /^https:\/\/tg\.feidee\.com\/vis-ad-engine-ws\/api\/show/i then reject_dict(200)
 
+# 我的页面 - 免广告会员
 request if ${url} ~= /^https:\/\/yun\.feidee\.net\/cab-periodic-activity-ws\/terminal\/v1\/members\/status/i then reject_dict(200)
 
 [MitM]

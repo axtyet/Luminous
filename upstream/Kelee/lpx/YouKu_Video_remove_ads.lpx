@@ -1,20 +1,22 @@
 #!name=优酷视频去广告
 #!desc=移除开屏广告、视频广告、信息流广告。其余广告由于请求已加密，故无法移除。
 #!openUrl=https://apps.apple.com/app/id336141475
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md], RuCu6[https://github.com/RuCu6]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md], RuCu6[https://github.com/RuCu6]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/YouKu_Video.png
+#!icon=https://hub.kelee.one/icons/app/YouKu_Video.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
+# 放行地址
 DOMAIN, push.m.youku.com, DIRECT
 DOMAIN, un-acs.youku.com, DIRECT
 DOMAIN, dorangesource.alicdn.com, DIRECT
 
+# 拦截地址
 DOMAIN, h-adashx.ut.taobao.com, REJECT
 DOMAIN, adx-core.youku.com, REJECT
 DOMAIN, adx-open-service.youku.com, REJECT
@@ -39,8 +41,10 @@ DOMAIN, pre-acs.youku.com, REJECT
 DOMAIN, youku-acs.m.taobao.com, REJECT
 
 [Rewrite]
+# 开屏广告、水印、贴片广告
 response if ${url} ~= /^https:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get/i then response.json.delete(["data.data.ad", "data.data.watermark", "data.data.ykad"])
 
+# 热剧弹窗
 response if ${url} ~= /^https:\/\/push\.m\.youku\.com\/collect-api\/get_push_interval_config_wx\?/i then response.json.delete(["data.tipContent", "data.tipContentNew"])
 
 [MitM]

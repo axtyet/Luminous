@@ -1,18 +1,20 @@
 #!name=威锋去广告
 #!desc=移除开屏广告、信息流广告、文末广告、首页轮播图推广。
 #!openUrl=https://apps.apple.com/app/id1411932809
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WPForum.png
+#!icon=https://hub.kelee.one/icons/app/WPForum.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 移除开屏广告
 request if ${url} ~= /^https:\/\/api\.wfdata\.club\/v2\/yesfeng\/yesList\?/i then reject_dict(200)
 
+# 移除首页轮播图推广
 response if ${url} ~= /^https:\/\/api\.wfdata\.club\/v2\/yesfeng\/slideshow\?/i then response.json.jq(".data |= map(select(.protocolId == 1))")
 
 [MitM]

@@ -1,38 +1,50 @@
 #!name=粉笔去广告
 #!desc=移除开屏广告、弹窗广告、悬浮广告、热门搜索，移除底栏皮肤，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id584660358
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/FenBi.png
+#!icon=https://hub.kelee.one/icons/app/FenBi.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 开屏广告、弹窗广告、悬浮窗
 request if ${url} ~= /^https:\/\/keapi\.fenbi\.com\/app\/(iphone|ipad)\/position_resource\/get_banners\?/i then reject_dict(200)
 
+# 首页 - 新用户注册送好礼全屏弹窗
 request if ${url} ~= /^https:\/\/market-api\.fenbi\.com\/(iphone|ipad)\/v1\/assistant\/info\?/i then reject_dict(200)
 
+# 学习 - 轮播图修改
 response if ${url} ~= /^https:\/\/keapi\.fenbi\.com\/app\/(iphone|ipad)\/position_resource\/get_home_banners\?.*position_resource_type=1/i then response.body.mock("json", "{\"code\":1,\"msg\":\"\",\"data\":{\"positionResourceType\":1,\"payload\":{\"items\":[{\"id\":17868,\"courseSetId\":2,\"content\":\"妹子图\",\"imageUrl\":\"https://i.im.ge/2025/11/24/4DrVp0.mm.png\",\"url\":\"null\",\"redirectType\":1,\"ordinal\":8,\"createdTime\":1746799144383,\"startTime\":1759850171000,\"endTime\":4070880000000,\"type\":0,\"bizType\":4}],\"count\":1}}}", 200)
 
+# 首页 - 横向滚动板块
 request if ${url} ~= /^https:\/\/keapi\.fenbi\.com\/app\/(iphone|ipad)\/position_resource\/get_home_banners\?.*position_resource_type=2/i then reject_dict(200)
 
+# 首页 - 板块红点
 request if ${url} ~= /^https:\/\/keapi\.fenbi\.com\/app\/iphone\/\w+\/reddot\?/i then reject_dict(200)
 
+# 我的 - 公开课推广
 request if ${url} ~= /^https:\/\/ke\.fenbi\.com\/(iphone|ipad)\/v3\/timetable\/today_with_public_episodes\?/i then reject_dict(200)
 
+# 发现 - 搜索 - 热门搜索
 request if ${url} ~= /^https:\/\/hera-webapp\.fenbi\.com\/(iphone|ipad)\/topic\/hotquery\/list\?/i then reject_dict(200)
 
+# 发现 - 搜索 - 搜索填充词
 request if ${url} ~= /^https:\/\/hera-webapp\.fenbi\.com\/(iphone|ipad)\/explore\/consts\?/i then reject_dict(200)
 
+# 发现 - 热搜榜、每日签到
 response if ${url} ~= /^https:\/\/hera-webapp\.fenbi\.com\/(iphone|ipad)\/recommend\/info\?/i then response.json.delete("data.rollingBanner")
 
+# 选岗 - 搜索 - 热门搜索
 request if ${url} ~= /^https:\/\/hera-webapp\.fenbi\.com\/(iphone|ipad)\/announcement\/hotquery\/list\?/i then reject_dict(200)
 
+# 底栏图标
 response if ${url} ~= /^https:\/\/ke\.fenbi\.com\/(iphone|ipad)\/v3\/apps\/config\?/i then response.json.delete(["data.bottomIconInfos.position.iconDefaultUrl", "data.bottomIconInfos.position.iconSelectedUrl", "data.bottomIconInfos.position.nightModeIconDefaultUrl", "data.bottomIconInfos.position.nightModeIconSelectedUrl"])
 
+# 我的 - 会员中心、微信咨询
 request if ${url} ~= /^https:\/\/ke\.fenbi\.com\/(iphone|ipad)\/v3\/user_member\/entry\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/market-api\.fenbi\.com\/(iphone|ipad)\/v1\/assistant\/my\?/i then reject_dict(200)
 

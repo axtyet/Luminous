@@ -7,23 +7,30 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Cainiao.png
+#!icon=https://hub.kelee.one/icons/app/Cainiao.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 首页瀑布流
 request if ${url} ~= /^https:\/\/nbcps-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn/i then reject(404)
 request if ${url} ~= /^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index/i then reject(404)
 
+# 搜索栏
 request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.adkeyword\.get\.cn/i then reject(404)
 
+# 寄件券
 request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show/i then reject(404)
 
+# 首页
 response if ${url} ~= /^https:\/\/(cn-acs\.m|e2e-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch/i then response.json.jq("del(.data.data.data.mainSearch.bizData.searchContents, .data.data.data.operationList)")
 
+# 我的
 response if ${url} ~= /^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn/i then response.json.jq("del(.data.data.banner, .data.data.activity, .data.data.vip)")
 
+# 发现页
 response if ${url} ~= /^https:\/\/longquan-mtop\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn/i then response.json.jq("del(.data.result.placeContentMap[\"780001\"].contentList)")
 
+# 阻塞配置加载 阻塞开屏 过滤设置页加载
 response if ${url} ~= /^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads/i then response.json.jq("if .data.result[0].materialId == \"39017\" then . else .data = {} end")
 
 [MitM]

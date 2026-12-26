@@ -7,12 +7,14 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=http://boxjs.com/#/app/Cloudflare.1dot1dot1dot1
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/1.1.1.1.png
+#!icon=https://hub.kelee.one/icons/app/1.1.1.1.png
 #!date=2026-10-02 13:57:49
 
 [Script]
+# WARP Personal
 request if ${url} ~= /^https?:\/\/(api|zero-trust-client)\.cloudflareclient\.com\/(.*)\/reg\/[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/raw.githubusercontent.com/VirgilClyne/Cloudflare/main/js/1.1.1.1.request.js") with tag="WARP Personal Request", requires_body=true
 response if ${url} ~= /^https?:\/\/(api|zero-trust-client)\.cloudflareclient\.com\/(.*)\/reg\/[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/raw.githubusercontent.com/VirgilClyne/Cloudflare/main/js/1.1.1.1.response.js") with tag="WARP Personal Response", requires_body=true
+# Cloudflare for Teams
 request if ${url} ~= /^https?:\/\/(api|zero-trust-client)\.cloudflareclient\.com\/(.*)\/reg\/t\.[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/raw.githubusercontent.com/VirgilClyne/Cloudflare/main/js/1.1.1.1.request.js") with tag="WARP Teams Request", requires_body=true
 response if ${url} ~= /^https?:\/\/(api|zero-trust-client)\.cloudflareclient\.com\/(.*)\/reg\/t\.[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/raw.githubusercontent.com/VirgilClyne/Cloudflare/main/js/1.1.1.1.response.js") with tag="WARP Teams Response", requires_body=true
 

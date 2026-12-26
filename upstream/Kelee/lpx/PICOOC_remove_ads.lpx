@@ -1,25 +1,32 @@
 #!name=PICOOC去广告
 #!desc=移除开屏广告、悬浮广告，拦截发现页，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id729928969
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PICOOC.png
+#!icon=https://hub.kelee.one/icons/app/PICOOC.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 悬浮广告
 request if ${url} ~= /^https:\/\/api2\.picooc\.com\/v\d\/api\/focus\/strategy\/execute\?/i then reject_dict(200)
 
+# 首页 - 左上角悬浮窗
 request if ${url} ~= /^https:\/\/api2\.picooc\.com\/v\d\/api\/dietGuide\/query\?/i then reject_dict(200)
 
+# 首页 - 提示语
+# request if ${url} ~= /^https:\/\/api2\.picooc\.com\/v\d\/api\/bodyIndex\/getBigTag\?/i then reject_dict(200)
 
+# 我的 - 商城入口
 request if ${url} ~= /^https:\/\/api2\.picooc\.com\/program\/listMainProgram\?/i then reject_dict(200)
 
+# 弹窗
 request if ${url} ~= /^https:\/\/a\.picooc\.com\/v\d\/api\/camp\/sys\/config\/coupon\/pattern\?/i then reject_dict(200)
 
+# 首页 - 燃脂营
 request if ${url} ~= /^https:\/\/api2\.picooc\.com\/v\d\/api\/account\/getTabsInfo\?/i then reject_dict(200)
 
 [MitM]

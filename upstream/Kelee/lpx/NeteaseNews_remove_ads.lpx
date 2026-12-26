@@ -7,10 +7,11 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NeteaseNews.png
+#!icon=https://hub.kelee.one/icons/app/NeteaseNews.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
+# 放行规则
 DOMAIN, nex.163.com, DIRECT
 DOMAIN, gw.m.163.com, DIRECT
 
@@ -24,11 +25,11 @@ request if ${url} ~= /^https?:\/\/support\.you\.163\.com\/xhr\/boot\/getBootMedi
 request if ${url} ~= /^https?:\/\/interface3?\.music\.163\.com\/eapi\/(ad|abtest|sp|hot|store|search\/(specialkeyword|defaultkeyword|hot))/i then reject(404)
 
 [Script]
-response if ${url} ~= /^https:\/\/nex\.163\.com\/q/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
+response if ${url} ~= /^https:\/\/nex\.163\.com\/q/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
 
-response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/nc\/api\/v1\/feed\/dynamic\/headline-list\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
+response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/nc\/api\/v1\/feed\/dynamic\/headline-list\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
 
-response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/nc\/api\/v1\/search\/hot-word/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
+response if ${url} ~= /^https:\/\/gw\.m\.163\.com\/nc\/api\/v1\/search\/hot-word/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/NeteaseNews/NeteaseNews_remove_ads.js") with tag="移除网易新闻广告", requires_body=true
 
 [MitM]
 hostname=nex.163.com, interface.music.163.com, c.m.163.com, client.mail.163.com, g1.163.com, support.you.163.com, interface3?.music.163.com, gw.m.163.com

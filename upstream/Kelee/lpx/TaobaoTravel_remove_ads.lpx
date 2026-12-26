@@ -1,26 +1,36 @@
 #!name=飞猪旅行去广告
 #!desc=移除开屏广告、精简我的页面。
 #!openUrl=https://apps.apple.com/app/id453691481
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TaobaoTravel.png
+#!icon=https://hub.kelee.one/icons/app/TaobaoTravel.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 开屏广告
 request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.allresource\//i then reject_dict(200)
 request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.predict\//i then reject_dict(200)
 
+# 首页 - App新人专属权益
 request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.tripzoo\.new\.couponlist\//i then reject_dict(200)
 
+# 首页 - AI问一问浮层广告、搜索栏 - 标签广告、弹窗[修改后会导致首页无内容]
+# ^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.ssif\.pattern\.home\/ response-body-json-del data.global.s_vertical_homepage_ai_ask_float data.global.s_vertical_homepage_searchbar_h5_double11 data.global.s_vertical_homepage_h5_poplayer
 
+# 首页 - 精简[修改后会导致首页无内容]
+# ^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.ssif\.pattern\.home\/ response-body-json-jq '.data.data |= (to_entries | map(select(.key as $k | ["s_vertical_homepage_cheap_bottom_gap","s_vertical_homepage_topservice_layout","s_vertical_homepage_searchbar_placeholder","root","s_vertical_homepage_1_4_enter","s_share_guessyoulike_home_rec_tab_gul_tab_2024","s_share_guessyoulike_tabcontent_2021_5","s_vertical_homepage_inner_scroll_layout","s_vertical_homepage_kingkong_2023"] | index($k))) | from_entries)'
 
+# 我的 - 推广活动轮播图
 request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.my\.recommendcard\//i then reject_dict(200)
+# 我的 - 猜你喜欢
 request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.recommend\.common\.guess\.tab\.feeds\//i then reject_dict(200)
 
+# 我的 - 钱包推广、飞猪新人专区[移除后会提示无网络]
+# ^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.my\.myzonemiscnew\/ response-body-json-del data.newData.myWallet.iconList data.newData.freshZoneV2.couponList
 
 [MitM]
 hostname=acs.m.taobao.com

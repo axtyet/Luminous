@@ -1,35 +1,44 @@
 #!name=小睡眠去广告
 #!desc=移除开屏广告、信息流广告、弹窗广告、轮播图广告、侧边栏横幅广告，精简搜索页面。
 #!openUrl=https://apps.apple.com/app/id1194338569
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/HeartideBrainWave.png
+#!icon=https://hub.kelee.one/icons/app/HeartideBrainWave.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 轮播图广告、弹窗活动广告、激励视频广告、信息流广告、开屏广告、会员转化广告
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/startup\?/i then reject_dict(200)
 
+# 广告
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/ad\//i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/user\/identity\/ad\?/i then reject_dict(200)
 
+# 发现广告
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/discover\/ad$/i then reject_dict(200)
 
+# 免费试用横幅
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/home\/activity\?/i then reject_dict(200)
 
+# 播放按钮、播放列表、社区、VIP广告
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/newborn\/ad\//i then reject_dict(200)
 
+# 侧边栏横幅广告、榜单横幅广告
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/my\/ad\?/i then reject_dict(200)
 
+# 搜索填充词、搜索横幅
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/search\/config\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/newborn\/search\/ranks\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/search\/inputs\?/i then reject_dict(200)
 
+# 搜索 - 舒眠放松 - 轮播图
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/newborn\/sleeps\/guides\/banner\?/i then reject_dict(200)
 
+# 搜索热榜
 request if ${url} ~= /^https:\/\/api\.psy-1\.com\/cosleep\/newborn\/search\/ranks\/items\?/i then reject_dict(200)
 
 [MitM]

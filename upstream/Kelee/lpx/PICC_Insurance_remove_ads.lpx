@@ -7,18 +7,23 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PICC_Insurance.png
+#!icon=https://hub.kelee.one/icons/app/PICC_Insurance.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 人保头条
 request if ${url} ~= /^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/h\/headlines\/queryHeadlines/i then reject(404)
+# 启动开屏
 request if ${url} ~= /^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/a\/update\/startupPage\/v1/i then reject_dict(200)
+# 猜你喜欢
 request if ${url} ~= /^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/a\/config\/guessYouLike\/v3/i then reject_dict(200)
 
 [Script]
-response if ${url} ~= /^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/a\/config\/homeInit\/v3/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/PICC_Insurance/PICC_Insurance_remove_ads.js") with tag="移除主页推广", requires_body=true
+# 主页推广
+response if ${url} ~= /^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/a\/config\/homeInit\/v3/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/PICC_Insurance/PICC_Insurance_remove_ads.js") with tag="移除主页推广", requires_body=true
 
-response if ${url} ~= /^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/mpageconfig\/myPageConfigList\/v3/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/PICC_Insurance/PICC_Insurance_remove_ads.js") with tag="移除我的页面推广", requires_body=true
+# 我的页面
+response if ${url} ~= /^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/mpageconfig\/myPageConfigList\/v3/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/PICC_Insurance/PICC_Insurance_remove_ads.js") with tag="移除我的页面推广", requires_body=true
 
 [MitM]
 hostname=zgrb.epicc.com.cn

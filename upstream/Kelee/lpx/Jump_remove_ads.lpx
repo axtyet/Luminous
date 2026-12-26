@@ -7,10 +7,11 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Jump.png
+#!icon=https://hub.kelee.one/icons/app/Jump.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
+# 开屏广告
 DOMAIN, zlsdk.1rtb.net, REJECT
 DOMAIN, jp.ad.gameley.com, REJECT
 DOMAIN, toblog.ctobsnssdk.com, REJECT
@@ -20,6 +21,7 @@ DOMAIN, qh-material.taobao.com, REJECT
 DOMAIN-SUFFIX, admobile.top, REJECT
 
 [Rewrite]
+# 开屏广告
 response if ${url} ~= /^https:?\/\/switch.jumpvg.com\/jump\/getlaunchad\/v2$/i then response.json.jq("del(.data.adList)|.data.launchAd.showType=0")
 response if ${url} ~= /^https:?\/\/switch.jumpvg.com\/jump\/recommend\/ad_conf$/i then response.json.jq(".data=[]")
 

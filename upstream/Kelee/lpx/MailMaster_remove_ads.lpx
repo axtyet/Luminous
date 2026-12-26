@@ -1,24 +1,29 @@
 #!name=网易邮箱大师去广告
 #!desc=移除网易邮箱大师开屏广告、签到任务提醒，精简侧拉抽屉和我的页面。
 #!openUrl=https://apps.apple.com/app/id897003024
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MailMaster.png
+#!icon=https://hub.kelee.one/icons/app/MailMaster.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 拦截HTTPDNS
 request if ${url} ~= /^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/http\/urlConfig\.do$/i then reject_dict(200)
 
+# 精简我的页面
 response if ${url} ~= /^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/page\/v2\/conf\.do$/i then response.json.delete(["data.functionOperatorInfoList", "data.memberOperator", "data.activityTabInfoList"])
 
+# 精简侧拉抽屉
 response if ${url} ~= /^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/config\/function\.do$/i then response.json.jq(".data.config[] |= if .result.tools then .result.tools |= map(select(.name == \"邮件追踪\" or .name == \"替身邮箱\")) else . end | del(.data.config[] | select(.functionName == \"Function-AD\"))")
 
+# 签到任务
 request if ${url} ~= /^https:\/\/dashi\.163\.com\/task-center-api\/fapi\/task\/list$/i then reject_dict(200)
 
+# 扩容推广
 request if ${url} ~= /^https:\/\/appconf\.mail\.163\.com\/mailoperating\/mailmaster\/api\/operator\/get$/i then reject_dict(200)
 
 [MitM]

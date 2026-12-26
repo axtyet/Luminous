@@ -1,38 +1,47 @@
 #!name=亲宝宝去广告
 #!desc=移除开屏广告、弹窗广告、广告下发、用户行为上报，精简搜索页、育儿页和我的页面，拦截商城页面。
 #!openUrl=https://apps.apple.com/app/id672984826
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Qbb.png
+#!icon=https://hub.kelee.one/icons/app/Qbb.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
 DOMAIN, apimall.qbb6.com, REJECT
 
 [Rewrite]
+# 开屏广告下发、悬浮/覆盖层广告下发、用户行为上报
 request if ${url} ~= /^https:\/\/api\.qbb6\.com\/ad\//i then reject_dict(200)
 
+# 底部导航栏
 request if ${url} ~= /^https:\/\/api\.qbb6\.com\/commons\/main\/tab\/info\/get\?/i then reject_dict(200)
 
+# 育儿 - 社区 - 关注 - 你可能感兴趣的人
 request if ${url} ~= /^https:\/\/apicommunity\.qbb6\.com\/community\/recommend\/user\/get\?/i then reject_dict(200)
 
+# 育儿 - 兜底请求
 request if ${url} ~= /^https:\/\/apipt\.qbb6\.com\/parenting\/pt\/home\/post\/card\/get\?/i then reject_dict(200)
 
+# 搜索
 request if ${url} ~= /^https:\/\/apipt\.qbb6\.com\/lib\/search\/hot\/keys\/v\d\?/i then reject_dict(200)
 
+# 我的 - 会员横幅
 request if ${url} ~= /^https:\/\/apiuser\.qbb6\.com\/user\/member\/info\/get\?/i then reject_dict(200)
 
+# 商城
 request if ${url} ~= /^https:\/\/apimall\.qbb6\.com\/mall\/v\d\/goods\/count\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/apimall\.qbb6\.com\/mall\/homepage\/data\/get\/v\d$/i then reject_dict(200)
 
 [Script]
-response if ${url} ~= /^https:\/\/api\.qbb6\.com\/commons\/self\/button\/group\/get\/v\d\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/Qbb/my.js") with tag="精简我的页面", requires_body=true
+# 精简我的页面
+response if ${url} ~= /^https:\/\/api\.qbb6\.com\/commons\/self\/button\/group\/get\/v\d\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/Qbb/my.js") with tag="精简我的页面", requires_body=true
 
-response if ${url} ~= /^https:\/\/apipt\.qbb6\.com\/parenting\/pt\/homepage\/get\/v\d\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/Qbb/homepage.js") with tag="精简育儿页面", requires_body=true
+# 精简育儿页面
+response if ${url} ~= /^https:\/\/apipt\.qbb6\.com\/parenting\/pt\/homepage\/get\/v\d\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/Qbb/homepage.js") with tag="精简育儿页面", requires_body=true
 
 [MitM]
 hostname=api.qbb6.com, apicommunity.qbb6.com, apipt.qbb6.com, apiuser.qbb6.com, apimall.qbb6.com

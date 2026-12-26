@@ -1,51 +1,68 @@
 #!name=比心去广告
 #!desc=移除弹窗广告、悬浮广告、横幅广告、轮播图广告，精简搜索页及我的页面。
 #!openUrl=https://apps.apple.com/app/id1286964732
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bixin.png
+#!icon=https://hub.kelee.one/icons/app/Bixin.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 签到弹窗
 request if ${url} ~= /^https:\/\/web\.hibixin\.com\/user-recall\/signModal$/i then reject(404)
 
+# 未成年模式弹窗
 request if ${url} ~= /^https:\/\/api\.hibixin\.com\/config\/v\d\/common\/popup$/i then reject_dict(200)
 
+# 首页 - 横幅
 response if ${url} ~= /^https:\/\/api\.hibixin\.com\/biggie\/home\/v\d\/query\/biggie$/i then response.json.jq(".result.list |= map(select(has(\"bannerList\") and .bannerList == null))")
 
+# 点唱房推荐大卡片 - 视频弹窗播放
 request if ${url} ~= /^https:\/\/gateway\.hibixin\.com\/resource\/v\d\/rec\/card\/query$/i then reject_dict(200)
 
+# 聊天 - 进房一起玩
 request if ${url} ~= /^https:\/\/api\.hibixin\.com\/msg\/user\/friends\/trends\/top$/i then reject_dict(200)
 
+# 娱乐 - 悬浮挂件、底部横幅
 request if ${url} ~= /^https:\/\/gateway\.xxqapp\.cn\/live\/pendant\/index\/items$/i then reject_dict(200)
 
+# 娱乐- 横幅
 request if ${url} ~= /^https:\/\/api\.xxqapp\.cn\/banner\/list\/\d$/i then reject_dict(200)
 
+# 娱乐 - 关注 - 给你推荐的比心伙伴
 response if ${url} ~= /^https:\/\/api\.hibixin\.com\/content\/v\d\/home\/page\/list$/i then response.body.mock("json", "{\"code\":\"8000\",\"msg\":\"SUCCESS\",\"success\":true}", 200)
 
+# 娱乐 - 活动中心 - 横幅
 request if ${url} ~= /^https:\/\/api\.hibixin\.com\/resource\/v\d\/discovery\/entrance\/activity$/i then reject_dict(200)
 
+# 搜索 - 猜你想搜、热门房间
 request if ${url} ~= /^https:\/\/gateway\.hibixin\.com\/config\/search\/qryConfigPart$/i then reject_dict(200)
 
+# 直播间 - 右下角活动轮播图
 request if ${url} ~= /^https:\/\/gateway\.xxqapp\.cn\/live\/flow\/pendant\/meta$/i then reject_dict(200)
 
+# 直播间 - 弹窗
 request if ${url} ~= /^https:\/\/web-bxyuer\.bixin\.cn\/yuer-ads\?/i then reject(404)
 request if ${url} ~= /^https:\/\/gateway\.bxyuer\.com\/official\/room\/tab\/pop$/i then reject_dict(200)
 
+# 娱乐 - 直播 - 关注 - 大家都在看
 response if ${url} ~= /^https:\/\/gateway\.xxqapp\.cn\/living\/room\/fetch\/recommend-follow-list$/i then response.body.mock("json", "{\"code\":\"8000\",\"msg\":\"SUCCESS\",\"success\":true}", 200)
 
+# 陪玩介绍 - 相关推荐
 request if ${url} ~= /^https:\/\/api\.hibixin\.com\/biggie\/query\/skill\/detail\/relateRecommendBiggieV\d$/i then reject_dict(200)
 
+# 娱乐 - 移除活动中心标签
 response if ${url} ~= /^https:\/\/api\.hibixin\.com\/resource\/v\d\/common\/tab$/i then response.json.jq(".result |= map(select(.type != \"activityCenter\"))")
 
 [Script]
-response if ${url} ~= /^https:\/\/gateway\.hibixin\.com\/resource\/v\d\/common\/tab\/query$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/Bixin/common_tab.js") with tag="精简首页标签", requires_body=true
+# 精简首页标签
+response if ${url} ~= /^https:\/\/gateway\.hibixin\.com\/resource\/v\d\/common\/tab\/query$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/Bixin/common_tab.js") with tag="精简首页标签", requires_body=true
 
-response if ${url} ~= /^https:\/\/gateway\.hibixin\.com\/resource\/v\d\/my\/page$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/Bixin/my_page.js") with tag="精简我的页面", requires_body=true
+# 精简我的页面
+response if ${url} ~= /^https:\/\/gateway\.hibixin\.com\/resource\/v\d\/my\/page$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/Bixin/my_page.js") with tag="精简我的页面", requires_body=true
 
 [MitM]
 hostname=web.hibixin.com, api.hibixin.com, gateway.hibixin.com, gateway.xxqapp.cn, api.xxqapp.cn, web-bxyuer.bixin.cn, gateway.bxyuer.com

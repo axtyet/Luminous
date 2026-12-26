@@ -1,40 +1,52 @@
 #!name=直播吧去广告
 #!desc=移除信息流广告、横幅广告、弹窗广告、皮肤配置、悬浮挂件、热门搜索，移除青少年模式，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id1228058501
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Zhibo8.png
+#!icon=https://hub.kelee.one/icons/app/Zhibo8.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 主页 - 信息流广告
 response if ${url} ~= /^https:\/\/headline\.qiumibao\.com\/recommend\/list\?/i then response.json.jq(".news|=map(select(.model==\"news\" or .model==\"video\"))")
 
+# 我的
 response if ${url} ~= /^https:\/\/a\.qiumibao\.com\/found\/\?/i then response.json.jq("map(select(.is_game != true))")
 
+# 配置 - 移除皮肤、广告、商城、HTTPDNS、奖励、游戏、角标、直播商店、主题、弹窗、青少年模式、实时活动推送
 response if ${url} ~= /^https:\/\/a\.qiumibao\.com\/ios\/config\/\?/i then response.json.delete(["skin", "advert", "advert_config", "mall", "httpdns", "reward", "pgame", "corner_mark", "liveshop", "theme", "pop", "live_activity_push"])
 
+# 配置 - 移除游戏频道
 response if ${url} ~= /^https:\/\/a\.qiumibao\.com\/ios\/config\/\?/i then response.json.jq(".all_sections.match_sections.labels |= (if . then (.blacks_disable |= if . then map(select(. != \"游戏\")) else . end) | (.show |= if . then map(select(. != \"游戏\")) else . end) else . end)")
 
+# 相关文章
 request if ${url} ~= /^https:\/\/rn\.qiumibao\.com\/news\/relation\.php$/i then reject_dict(200)
 
+# # 首页 - 全部 - 弹窗
 request if ${url} ~= /^https:\/\/guess\.qiumibao\.com\/api\/c\/notice$/i then reject_dict(200)
 
+# 专家 - 弹窗
 request if ${url} ~= /^https:\/\/guess\.qiumibao\.com\/api\/c\/pop$/i then reject_dict(200)
 
+# 未知弹窗
 request if ${url} ~= /^https:\/\/guess\.qiumibao\.com\/api\/ep\/pop$/i then reject_dict(200)
 
+# 直播 - 横幅
 request if ${url} ~= /^https:\/\/guess\.qiumibao\.com\/api\/c\/banner$/i then reject_dict(200)
 response if ${url} ~= /^https:\/\/guess\.qiumibao\.com\/api\/n\/rcd$/i then response.json.delete("data.banner")
 response if ${url} ~= /^https:\/\/pre-match\.qiumibao\.com\/pre_match_data\/v\d\/\d+-\d+-\d+\/\d+_fund\.htm\?/i then response.json.jq("del(.data[] | select(.type == \"guide\"))")
 
+# 首页 - 专家 - 横幅
 response if ${url} ~= /^https:\/\/guess\.qiumibao\.com\/api\/c\/menu$/i then response.json.delete("data.banner")
 
+# 免费视频推荐
 response if ${url} ~= /^https:\/\/s\.qiumibao\.com\/m\/ios\/json\/zhibo\/zuqiu\/\d+\/match\d+vl\.htm\?/i then response.json.delete(["ep_v2", "ep_live"])
 
+# 搜索
 request if ${url} ~= /^https:\/\/search\.qiumibao\.com\/hot\/word_list$/i then reject_dict(200)
 
 [MitM]

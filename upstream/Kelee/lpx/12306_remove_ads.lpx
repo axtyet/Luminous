@@ -1,24 +1,29 @@
 #!name=12306去广告
 #!desc=过滤12306应用内广告及开屏广告
 #!openUrl=https://apps.apple.com/app/id564818797
-#!author=RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=RuCu6[https://github.com/RuCu6], 可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/12306.png
+#!icon=https://hub.kelee.one/icons/app/12306.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
+# 放行规则
 DOMAIN, ad.12306.cn, DIRECT
 
 [Rewrite]
+# 开屏广告、首页头图广告
 response if ${url} ~= /^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$/i then response.json.delete(["materialsList", "advertParam"])
 
 [Script]
+# 移除12306开屏广告
+# http-request ^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ script-path=https://hub.kelee.one/js/12306/12306_remove_splashscreen_ads.js, requires-body=true, tag=移除12306开屏广告
 
-request if ${url} ~= /^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/12306/12306_remove_ads.js") with tag="移除12306应用内广告"
+# 移除12306应用内广告
+request if ${url} ~= /^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/12306/12306_remove_ads.js") with tag="移除12306应用内广告"
 
 [MitM]
 hostname=ad.12306.cn, mobile.12306.cn

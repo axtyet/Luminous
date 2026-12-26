@@ -1,52 +1,71 @@
 #!name=波点音乐去广告
 #!desc=精简应用配置，禁用P2P传输。移除开屏广告、横幅推广、悬浮广告、歌曲广告、商城入口、搜索推广、评论区推广、试听语音提醒。
 #!openUrl=https://apps.apple.com/app/id1541981555
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BodianMusic.png
+#!icon=https://hub.kelee.one/icons/app/BodianMusic.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 广告下发
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/(play|service|advert)\/advert\//i then reject_dict(200)
 
+# 修改配置 - 移除广告相关
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/conf\/all\?/i then response.json.delete(["data.groupSign.adStartAppDialog", "data.groupSign.adGuideTest", "data.groupSign.playTips", "data.groupSign.adExitChange", "data.conf.adGuidePopCount", "data.conf.adDownListOpen"])
 
+# 修改配置 - 禁用P2P相关
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/conf\/all\?/i then response.json.replace(["data.conf.flowControlConfig.uploadEnable", "data.conf.flowControlConfig.p2pEnable"], [false, false])
 
+# 界面配置 - 评论区广告位、发现页广告位、下载专区广告控制、试听语音提醒、游戏跳转或Hippy模块、MV播放弹窗、MV试听广告、插屏广告
 response if ${url} ~= /^https:\/\/ab-bodian\.kuwo\.cn\/abtest\/ui\/info\?/i then response.json.delete(["data.mapTestInfo.CommentADPosition", "data.mapTestInfo.DiscoverADPosition", "data.mapTestInfo.DownloadAd", "data.mapTestInfo.FreeModVoiceReminder", "data.mapTestInfo.GamesTrans", "data.mapTestInfo.bodianmvdialog", "data.mapTestInfo.MvTryShowAds", "data.mapTestInfo.insert"])
 
+# 控制iOS P2P缓存功能是否启用、启动弹窗策略、VIP广告弹窗未完成时的再提醒天数间
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/global\/config\/scene\?/i then response.json.delete(["data.iosP2PCacheEnable", "data.warmStartDialog", "data.adsNotFinishVipPop4DayInterval"])
 
+# 商城入口、是否限制发送P2P数据
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/global\/config\/scene\?/i then response.json.replace(["data.showShopEntry", "data.iosP2pEnableSendDataLimit"], [false, 1])
 
+# 个人中心 - 横幅广告
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/banner\//i then reject_dict(200)
 
+# 个人中心 - 听歌送VIP
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/ucenter\/vip\/give\/config\?/i then reject_dict(200)
 
+# 搜索 - 仅移除搜索发现里的广告内容
+# ^https:\/\/bd-api\.kuwo\.cn\/api\/search\/topic\/word\/list\? response-body-json-jq '.data.searchFind |= map(if .sourceType == 4 then . else empty end)'
 
+# 搜索 - 移除搜索页面的全部内容
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/search\/topic\/word\/list\?/i then response.json.delete(["data.hotTopic", "data.searchFind", "data.globalJumpInfo", "data.hotWord"])
 
+# 首页 - 广告、横幅
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/home\/index\?/i then response.json.jq(".data.moduleList |= map(select(.type | tostring | (. != \"8\" and . != \"1\")))")
 
+# 首页 - 横幅推广
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/home\/module\?.*&moduleId=6/i then reject_dict(200)
 
+# 歌曲广告
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/music\/recommendList\?/i then response.json.jq(".data.musicList[] |= del(.showAd)")
 
+# 评论区
 response if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/comments\/v3\/topInfo\?/i then response.json.delete(["data.putao", "data.bannerVos"])
 
+# 低价会员推广文本
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/pay\/vip\/lowPriceText\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/global\/config\/vipEnter\?/i then reject_dict(200)
 
+# 弹窗
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/popup\//i then reject_dict(200)
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/pay\/vip\/invitation\/swell\/popup\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/service\/version\/popup\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/pay\/vip\/invitation\/assist\/popup\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/bd-api\.kuwo\.cn\/api\/pay\/h5\/common\/popup\?/i then reject_dict(200)
 
+# 沉浸电台 - 移除动图
+# ^https:\/\/bd-api\.kuwo\.cn\/api\/voice\/room\/v2\/sidebar\? response-body-json-jq '.data.sidebar[] |= del(.coverGif)'
 
 [MitM]
 hostname=bd-api.kuwo.cn

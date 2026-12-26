@@ -1,36 +1,47 @@
 #!name=新浪财经去广告
 #!desc=移除开屏广告、弹窗广告、横幅广告、信息流广告，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id430165157
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/SinaStock.png
+#!icon=https://hub.kelee.one/icons/app/SinaStock.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 横幅广告
 response if ${url} ~= /^https:\/\/news\.cj\.sina\.cn\/app\/v1\/news724\/list\?/i then response.json.delete("result.data.ad")
 
+# 我的页面
 response if ${url} ~= /^https:\/\/app\.cj\.sina\.com\.cn\/apps\/api\/user\/center\?/i then response.json.jq(".result.data |= with_entries(select(.key == \"button\" or .key == \"account\" or .key == \"balance\"))")
 
+# 搜素 - 填充词
 request if ${url} ~= /^https:\/\/news\.cj\.sina\.cn\/search\/tips\?/i then reject_dict(200)
 
+# 文章 - 横幅广告
 response if ${url} ~= /^https:\/\/news\.cj\.sina\.cn\/toutiao\/content\?/i then response.json.jq("del(.result.data[]?.ad, .result.data[]?.report)")
 
+# 交易 - 横幅广告
 response if ${url} ~= /^https:\/\/app\.cj\.sina\.com\.cn\/api\/deal\/index\?/i then response.json.delete("data.banner")
 
+# 股票搜索索引配置
 request if ${url} ~= /^https:\/\/search\.cj\.sina\.cn\/stock\/get_index_new\?/i then reject_dict(200)
 
+# 搜索提示和热门推荐
 request if ${url} ~= /^https:\/\/news\.cj\.sina\.cn\/search\/tips\?/i then reject_dict(200)
 
+# 搜索发现/热门搜索
 request if ${url} ~= /^https:\/\/recommend\.cj\.sina\.cn\/app\/v2\/search\/discovery$/i then reject_dict(200)
 
+# 股票异动/热股相关列表
 request if ${url} ~= /^https:\/\/quotes\.sina\.com\.cn\/cn\/api\/openapi\.php\/PriceChangeService\.getSearchList\?/i then reject_dict(200)
 
+# 精简启动配置
 response if ${url} ~= /^https:\/\/app\.cj\.sina\.com\.cn\/clientSetting\/api\/start\/init\?/i then response.json.delete(["result.data.search_ad", "result.data.center_ads", "result.data.banner_new_tagid", "result.data.ad_hasAddScreenParam", "result.data.us_trade", "result.data.open_account", "result.data.us_hq_trade"])
 
+# 信息流
 response if ${url} ~= /^https:\/\/(newscj\.xincai\.com|news\.cj\.sina\.cn)\/app\/v1\/feed\?/i then response.json.jq(".data.feed.data |= map(select((.author // \"\") != \"\"))")
 
 [MitM]

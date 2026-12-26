@@ -1,22 +1,26 @@
 #!name=沃尔玛去广告
 #!desc=移除操作引导、商品详情页用户调研、搜索填充词和搜索发现，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id6737541723
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Walmart.png
+#!icon=https://hub.kelee.one/icons/app/Walmart.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 首页 - 操作引导、商品详情页用户调研
 request if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/search\/ad\//i then reject_dict(200)
 
+# 搜索 - 填充词
 request if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/cms-web\/frontapi\/shadedWords\/list\?/i then reject_dict(200)
 
+# 搜索 - 搜索发现
 request if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/search\/frontapi\/discovery-words\/list$/i then reject_dict(200)
 
+# 我的 - 横幅
 response if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/cms-web\/frontapi\/common\/page\/get\?.*&type=26$/i then response.json.jq(".data |= (.moduleList | map(select(.templateCode == \"nav-bar-title\" or .templateCode == \"member-info\" or .templateCode == \"distribution-center\" or .templateCode == \"wallet\" or .templateCode == \"swiper\" or .templateCode == \"my-order\")))")
 
 [MitM]

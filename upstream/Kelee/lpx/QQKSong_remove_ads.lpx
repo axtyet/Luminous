@@ -1,13 +1,13 @@
 #!name=全民K歌去广告
 #!desc=移除开屏广告、歌房页面弹窗广告、消息页广告和我的页面广告。
 #!openUrl=https://apps.apple.com/app/id910513149
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/QQKSong.png
+#!icon=https://hub.kelee.one/icons/app/QQKSong.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
@@ -19,10 +19,12 @@ DOMAIN, info4.video.qq.com, REJECT
 DOMAIN, info6.video.qq.com, REJECT
 DOMAIN, ios.bugly.qq.com, REJECT
 DOMAIN, ios.video.mpush.qq.com, REJECT
+# DOMAIN, mazu.m.qq.com, REJECT // 误杀
 DOMAIN, mi.gdt.qq.com, REJECT
 DOMAIN, otheve.beacon.qq.com, REJECT
 DOMAIN, pgdt.gtimg.cn, REJECT
 DOMAIN, pgdt.ugdtimg.com, REJECT
+# DOMAIN, qzonestyle.gtimg.cn, REJECT // 误杀
 DOMAIN, qzs.gdtimg.com, REJECT
 DOMAIN, qzs.qq.com, REJECT
 DOMAIN, rmonitor.qq.com, REJECT
@@ -51,6 +53,7 @@ request if ${url} ~= /^https:\/\/wallpaper-\d+\.file\.myqcloud\.com\/dsl\//i the
 request if ${url} ~= /^https?:\/\/wallpaper-\d+\.file\.myqcloud\.com\/hikari\//i then reject_dict(200)
 request if ${url} ~= /^https:\/\/amsweb-cdn-\S+-\d+\.file\.myqcloud\.com\/video\/ad_profile\//i then reject_dict(200)
 request if ${url} ~= /^https:\/\/tmeadkg\.y\.qq\.com\/maproxy\/getAd$/i then reject(404)
+# 右下角轮播动画
 request if ${url} ~= /^https:\/\/wnsaviator\.kg\.qq\.com\/wnsaviator\/api\/v1\/transMerge\?_webcgikey=get_activity_entry$/i then reject_dict(200)
 
 [MitM]

@@ -7,7 +7,7 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Tencent_Video.png
+#!icon=https://hub.kelee.one/icons/app/Tencent_Video.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
@@ -32,7 +32,7 @@ URL-REGEX, "^http:\/\/apd-\w+\.v\.smtcdns\.com\/(defaultts|omts|vmind\.qqvideo)\
 request if ${url} ~= /^https?:\/\/vv\.video\.qq\.com\/(diff|get)vmind/i then reject_dict(200)
 
 [Script]
-request if ${url} ~= /^https?:\/\/vv\.video\.qq\.com\/getvinfo/i then script("https://kelee.one/Resource/JavaScript/CommonScript/replace-body.js", "&sppreviewtype=\\d(.*)&spsrt=\\d->&sppreviewtype=0$1&spsrt=0") with tag="移除广告", requires_body=true
+request if ${url} ~= /^https?:\/\/vv\.video\.qq\.com\/getvinfo/i then script("https://hub.kelee.one/js/CommonScript/replace-body.js", "&sppreviewtype=\\d(.*)&spsrt=\\d->&sppreviewtype=0$1&spsrt=0") with tag="移除广告", requires_body=true
 
 [MitM]
 hostname=vv.video.qq.com

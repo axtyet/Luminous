@@ -1,18 +1,20 @@
 #!name=医考帮去广告
 #!desc=移除横幅推广、弹窗、首页悬浮挂件。
 #!openUrl=https://apps.apple.com/app/id1312142829
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/YiKaoBang.png
+#!icon=https://hub.kelee.one/icons/app/YiKaoBang.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 横幅广告、首页悬浮挂件
 request if ${url} ~= /^https:\/\/api\.yikaobang\.com\.cn\/index\.php\/client\/main\/ads\?/i then reject_dict(200)
 
+# 弹窗广告
 request if ${url} ~= /^https:\/\/api\.yikaobang\.com\.cn\/index\.php\/client\/Main\/startPage\?/i then reject_dict(200)
 
 [MitM]

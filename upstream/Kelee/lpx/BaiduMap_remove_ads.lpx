@@ -7,29 +7,39 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://getupnote.com/share/notes/zSn1ShBmzNYISKcTgjXE5oHMrNf2/34bf3aad-7872-497d-b239-198e27e8c84c
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BaiduMap.png
+#!icon=https://hub.kelee.one/icons/app/BaiduMap.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 开屏广告
 request if ${url} ~= /^https:\/\/afd\.baidu\.com\/afd\/entry\?action=(update|query)/i then reject_dict(200)
 
+# 出行 - 推荐项目
 response if ${url} ~= /^https:\/\/newclient\.map\.baidu\.com\/feed\/govui\/rich_content/i then response.json.delete("data")
+# ^https:\/\/newclient\.map\.baidu\.com\/client\/imap\/dl\/s\/UpdateInfo\.php\? reject-dict
 
+# 出行 - 文字横幅
 response if ${url} ~= /^https:\/\/newclient\.map\.baidu\.com\/client\/noticebar\/get\?/i then response.json.delete("content.multi_data")
 
+# 我的 - 语音包、活动专区
 response if ${url} ~= /^https:\/\/newclient\.map\.baidu\.com\/(client\/)?usersystem\/mine\/page\?/i then response.json.replace("data", "{}")
 
+# 我的 - 精选服务
 response if ${url} ~= /^https:\/\/newclient\.map\.baidu\.com\/client\/phpui2\/\?qt=ads&type=user_home_new_service/i then response.json.delete("ads")
 
+# 打车 - 弹窗
 request if ${url} ~= /^https:\/\/yongche\.baidu\.com\/gomarketing\/api\/popup\/getentrancecordovaurl$/i then reject_dict(200)
 
+# 打车 - 推广
 request if ${url} ~= /^https:\/\/yongche\.baidu\.com\/goorder\/passenger\/cobuild\/pull\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/yongche\.baidu\.com\/goorder\/passenger\/operationgirdle$/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/yongche\.baidu\.com\/goorder\/passenger\/baseinfo$/i then reject_dict(200)
 
+# 酒店 - 弹窗、推广
 request if ${url} ~= /^https:\/\/ecom\.map\.baidu\.com\/ad-ops\/afd\/popup\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/maphotel\.baidu\.com\/hotel\/goextranet\/activity\/detail\?/i then reject_dict(200)
 
+# 周边 - 盲盒卡Result.cards[1] / 搜索热词Result.cards[4] / 每周优惠券卡Result.cards[5] / 推送Result.cards[9]
 response if ${url} ~= /^https:\/\/newclient\.map\.baidu\.com\/living\/nearby\/api\?/i then response.json.delete(["Result.cards[1]", "Result.cards[4]", "Result.cards[5]", "Result.cards[9]"])
 
 [MitM]

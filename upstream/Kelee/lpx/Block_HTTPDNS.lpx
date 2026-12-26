@@ -1,49 +1,217 @@
 #!name=HTTPDNS拦截器
 #!desc=此插件是所有去广告插件的依赖，拦截常见的HTTPDNS服务，以确保这些请求都能够在Loon的DNS框架下工作。
 #!openUrl=
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md], VirgilClyne[https://github.com/VirgilClyne]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md], VirgilClyne[https://github.com/VirgilClyne]
 #!tag=去广告, 依赖
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/HTTPDNS.png
+#!icon=https://hub.kelee.one/icons/other/HTTPDNS.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
+# 常见的HTTPDNS查询
 DOMAIN-KEYWORD, httpdns, REJECT
 DOMAIN-KEYWORD, httpsdns, REJECT
 
+# HTTPDNS USER-AGENT
 USER-AGENT, "httpdns*", REJECT
 USER-AGENT, "httpsdns*", REJECT
 USER-AGENT, "Httpdns*", REJECT
 USER-AGENT, "Httpsdns*", REJECT
 
-AND, ((URL-REGEX, ^http:\/\/119\.29\.29\.90\/d\?), (USER-AGENT, %E5%98%80%E5%97%92%E5%87%BA%E8%A1%8C*)), DIRECT
-AND, ((URL-REGEX, ^http:\/\/119\.28\.28\.90\/d\?), (USER-AGENT, %E5%98%80%E5%97%92%E5%87%BA%E8%A1%8C*)), DIRECT
+# 白名单
+AND, ((URL-REGEX, "^http:\/\/119\.29\.29\.90\/d\?"), (USER-AGENT, %E5%98%80%E5%97%92%E5%87%BA%E8%A1%8C*)), DIRECT
+AND, ((URL-REGEX, "^http:\/\/119\.28\.28\.90\/d\?"), (USER-AGENT, %E5%98%80%E5%97%92%E5%87%BA%E8%A1%8C*)), DIRECT
 
+# IPv4匹配的地址示例
+# http://186.76.76.200/d?
+# http://186.76.76.200/d4?
+# http://186.76.76.200/d6?
+#
+# http://186.76.76.200/sign_d?
+# http://186.76.76.200/sign_d4?
+# http://186.76.76.200/sign_d6?
+#
+# http://186.76.76.200/ss?
+# http://186.76.76.200/ss4?
+# http://186.76.76.200/ss6?
+#
+# http://186.76.76.200/sign_ss?
+# http://186.76.76.200/sign_ss4?
+# http://186.76.76.200/sign_ss6?
+#
+# http://186.76.76.200/resolve?
+# http://186.76.76.200/sign_resolve?
+#
+# http://186.76.76.200/v4/d?
+# http://186.76.76.200/v4/d4?
+# http://186.76.76.200/v4/d6?
+#
+# http://186.76.76.200/v4/sign_d?
+# http://186.76.76.200/v4/sign_d4?
+# http://186.76.76.200/v4/sign_d6?
+#
+# http://186.76.76.200/v4/ss?
+# http://186.76.76.200/v4/ss4?
+# http://186.76.76.200/v4/ss6?
+#
+# http://186.76.76.200/v4/sign_ss?
+# http://186.76.76.200/v4/sign_ss4?
+# http://186.76.76.200/v4/sign_ss6?
+#
+# http://186.76.76.200/v4/resolve?
+# http://186.76.76.200/v4/sign_resolve?
+#
+# http://186.76.76.200/v6/d?
+# http://186.76.76.200/v6/d4?
+# http://186.76.76.200/v6/d6?
+#
+# http://186.76.76.200/v6/sign_d?
+# http://186.76.76.200/v6/sign_d4?
+# http://186.76.76.200/v6/sign_d6?
+#
+# http://186.76.76.200/v6/ss?
+# http://186.76.76.200/v6/ss4?
+# http://186.76.76.200/v6/ss6?
+#
+# http://186.76.76.200/v6/sign_ss?
+# http://186.76.76.200/v6/sign_ss4?
+# http://186.76.76.200/v6/sign_ss6?
+#
+# http://186.76.76.200/v6/resolve?
+# http://186.76.76.200/v6/sign_resolve?
+#
+# http://186.76.76.200/185196/d?
+# http://186.76.76.200/185196/d4?
+# http://186.76.76.200/185196/d6?
+#
+# http://186.76.76.200/185196/sign_d?
+# http://186.76.76.200/185196/sign_d4?
+# http://186.76.76.200/185196/sign_d6?
+#
+# http://186.76.76.200/185196/ss?
+# http://186.76.76.200/185196/ss4?
+# http://186.76.76.200/185196/ss6?
+#
+# http://186.76.76.200/185196/sign_ss?
+# http://186.76.76.200/185196/sign_ss4?
+# http://186.76.76.200/185196/sign_ss6?
+#
+# http://186.76.76.200/185196/resolve?
+# http://186.76.76.200/185196/sign_resolve?
+# URL中的“http://186.76.76.200”正则表达式“^http:\/\/\[[0-9a-fA-F:]+\]”，"v4"和"v6"中的数字是"0-9"的组合，"185196"是不确定位数的数字，它不是版本号。
 
 URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/v?[0-9]+)?\/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?", REJECT
 
+# IPv6匹配的地址示例
+# http://[240e:928:1400:10::25]/d?
+# http://[240e:928:1400:10::25]/d4?
+# http://[240e:928:1400:10::25]/d6?
+#
+# http://[240e:928:1400:10::25]/sign_d?
+# http://[240e:928:1400:10::25]/sign_d4?
+# http://[240e:928:1400:10::25]/sign_d6?
+#
+# http://[240e:928:1400:10::25]/ss?
+# http://[240e:928:1400:10::25]/ss4?
+# http://[240e:928:1400:10::25]/ss6?
+#
+# http://[240e:928:1400:10::25]/sign_ss?
+# http://[240e:928:1400:10::25]/sign_ss4?
+# http://[240e:928:1400:10::25]/sign_ss6?
+#
+# http://[240e:928:1400:10::25]/resolve?
+# http://[240e:928:1400:10::25]/sign_resolve?
+#
+# http://[240e:928:1400:10::25]/v4/d?
+# http://[240e:928:1400:10::25]/v4/d4?
+# http://[240e:928:1400:10::25]/v4/d6?
+#
+# http://[240e:928:1400:10::25]/v4/sign_d?
+# http://[240e:928:1400:10::25]/v4/sign_d4?
+# http://[240e:928:1400:10::25]/v4/sign_d6?
+#
+# http://[240e:928:1400:10::25]/v4/ss?
+# http://[240e:928:1400:10::25]/v4/ss4?
+# http://[240e:928:1400:10::25]/v4/ss6?
+#
+# http://[240e:928:1400:10::25]/v4/sign_ss?
+# http://[240e:928:1400:10::25]/v4/sign_ss4?
+# http://[240e:928:1400:10::25]/v4/sign_ss6?
+#
+# http://[240e:928:1400:10::25]/v4/resolve?
+# http://[240e:928:1400:10::25]/v4/sign_resolve?
+#
+# http://[240e:928:1400:10::25]/v6/d?
+# http://[240e:928:1400:10::25]/v6/d4?
+# http://[240e:928:1400:10::25]/v6/d6?
+#
+# http://[240e:928:1400:10::25]/v6/sign_d?
+# http://[240e:928:1400:10::25]/v6/sign_d4?
+# http://[240e:928:1400:10::25]/v6/sign_d6?
+#
+# http://[240e:928:1400:10::25]/v6/ss?
+# http://[240e:928:1400:10::25]/v6/ss4?
+# http://[240e:928:1400:10::25]/v6/ss6?
+#
+# http://[240e:928:1400:10::25]/v6/sign_ss?
+# http://[240e:928:1400:10::25]/v6/sign_ss4?
+# http://[240e:928:1400:10::25]/v6/sign_ss6?
+#
+# http://[240e:928:1400:10::25]/v6/resolve?
+# http://[240e:928:1400:10::25]/v6/sign_resolve?
+#
+# http://[240e:928:1400:10::25]/185196/d?
+# http://[240e:928:1400:10::25]/185196/d4?
+# http://[240e:928:1400:10::25]/185196/d6?
+#
+# http://[240e:928:1400:10::25]/185196/sign_d?
+# http://[240e:928:1400:10::25]/185196/sign_d4?
+# http://[240e:928:1400:10::25]/185196/sign_d6?
+#
+# http://[240e:928:1400:10::25]/185196/ss?
+# http://[240e:928:1400:10::25]/185196/ss4?
+# http://[240e:928:1400:10::25]/185196/ss6?
+#
+# http://[240e:928:1400:10::25]/185196/sign_ss?
+# http://[240e:928:1400:10::25]/185196/sign_ss4?
+# http://[240e:928:1400:10::25]/185196/sign_ss6?
+#
+# http://[240e:928:1400:10::25]/185196/resolve?
+# http://[240e:928:1400:10::25]/185196/sign_resolve?
+# URL中的“http://[240e:928:1400:10::25]”正则表达式“^http:\/\/\[[0-9a-fA-F:]+\]”，"v4"和"v6"中的数字是"0-9"的组合，"185196"是不确定位数的数字，它不是版本号。
 
 URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\](?:\/v?[0-9]+)?\/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?", REJECT
 
+# YY语音
 DOMAIN, yyapp-httpdns.gslb.yy.com, REJECT
 DOMAIN, union-httpdns.gslb.yy.com, REJECT
 DOMAIN, yuyin-httpdns.gslb.yy.com, REJECT
 DOMAIN, httpdns-v6.gslb.yy.com, REJECT
 
+# 爱奇艺
 URL-REGEX, "^http:\/\/103\.44\.58\.64\/md\?", REJECT
 
+# 虎牙
 URL-REGEX, "^http:\/\/cdn\.wup\.huya\.com\/launch\/queryHttpDns", REJECT
 
+# 喜马拉雅
 DOMAIN, dns2.q2cdn.com, REJECT
 URL-REGEX, "^http:\/\/xmc\.ximalaya\.com\/xmlymain-login-web\/login\/", REJECT
 
+# 字节跳动
+# IP-CIDR, 8.134.241.67/32, REJECT, no-resolve
+# DOMAIN, httpdns.volcengineapi.com, REJECT
+# DOMAIN, dig.bdurl.net, REJECT
+# DOMAIN, dig.zjurl.cn, REJECT
 
+# 微信
 DOMAIN, dns.weixin.qq.com, REJECT
 DOMAIN, dns.weixin.qq.com.cn, REJECT
 DOMAIN, aedns.weixin.qq.com, REJECT
+# DOMAIN, paydns.wechatpay.cn, REJECT
 IP-CIDR, 39.156.140.30/32, REJECT, no-resolve
 IP-CIDR, 39.156.140.47/32, REJECT, no-resolve
 IP-CIDR, 39.156.140.245/32, REJECT, no-resolve
@@ -88,25 +256,34 @@ IP-CIDR6, 2402:4e00:1900:1700:0:9554:1ad9:c3a/128, REJECT, no-resolve
 IP-CIDR6, 2408:8711:10:10::20/128, REJECT, no-resolve
 IP-CIDR6, 2409:8702:4860:10::4d/128, REJECT, no-resolve
 
+# QQ音乐
 DOMAIN, httpdns.kg.qq.com, REJECT
 
+# 哔哩哔哩
 DOMAIN, httpdns.bilivideo.com, REJECT
 
+# 小米
 DOMAIN, httpdns.browser.miui.com, REJECT
 DOMAIN, resolver.msg.xiaomi.net, REJECT
 
+# 阿里巴巴
 DOMAIN, httpdns.alicdn.com, REJECT
 
+# 阿里云
 DOMAIN, httpdns-api.aliyuncs.com, REJECT
 DOMAIN, httpdns-sc.aliyuncs.com, REJECT
 IP-CIDR, 203.107.1.0/24, REJECT, no-resolve
 
+# 支付宝
 DOMAIN, amdc.alipay.com, REJECT
 
+# 夸克
 DOMAIN, ucdc.upaas.quark.cn, REJECT
 
+# 淘宝
 DOMAIN, httpdns.danuoyi.tbcache.com, REJECT
 
+# 阿里系
 URL-REGEX, "^http:\/\/amdc\.m\.taobao\.com\/amdc\/mobileDispatch", REJECT
 URL-REGEX, "^http:\/\/47\.246\.103\.9\/amdc\/mobileDispatch", REJECT
 URL-REGEX, "^http:\/\/47\.246\.103\.10\/amdc\/mobileDispatch", REJECT
@@ -117,8 +294,10 @@ DOMAIN, pre-xpis-xcdn.youku.com, REJECT
 DOMAIN, xpis-tel-xcdn.youku.com, REJECT
 DOMAIN, xpis-mob-xcdn.youku.com, REJECT
 
+# CCTV - 中央电视台
 DOMAIN, httpdns.cctv.com, REJECT
 
+# 华为云
 DOMAIN, httpdns-browser.platform.dbankcloud.cn, REJECT
 DOMAIN, httpdns.huaweicloud.com, REJECT
 DOMAIN, httpdns.c.cdnhwc2.com, REJECT
@@ -126,8 +305,10 @@ DOMAIN, httpdns.platform.dbankcloud.cn, REJECT
 DOMAIN, httpdns.platform.dbankcloud.com, REJECT
 DOMAIN, httpdns1.cc.cdnhwc5.com, REJECT
 
+# GITV银河互联网电视
 DOMAIN, doh.ptqy.gitv.tv, REJECT
 
+# 百度
 DOMAIN, httpdns.baidu.com, REJECT
 DOMAIN, httpsdns.baidu.com, REJECT
 DOMAIN, httpdns.bcelive.com, REJECT
@@ -138,26 +319,34 @@ DOMAIN, dns.qiyipic.iqiyi.com, REJECT
 DOMAIN, httpdns.n.shifen.com, REJECT
 IP-CIDR, 186.76.76.200/32, REJECT, no-resolve
 
+# 百度网盘
 IP-CIDR, 180.76.76.200/32, REJECT, no-resolve
 
+# 欢太
 DOMAIN, httpdns.ocloud.heytapmobi.com, REJECT
 DOMAIN, httpdns.push.heytapmobi.com, REJECT
 
+# 京东
 DOMAIN, dns.jd.com, REJECT
 IP-CIDR, 101.124.19.122/32, REJECT, no-resolve
 IP-CIDR6, 2402:db40:5100:1011::5/128, REJECT, no-resolve
 IP-CIDR, 103.224.222.208/32, REJECT, no-resolve
 
+# 腾讯云
 IP-CIDR, 119.29.29.98/32, REJECT, no-resolve
 IP-CIDR, 119.29.29.99/32, REJECT, no-resolve
 
+# 斗鱼
 DOMAIN, dotserver.douyucdn.cn, REJECT
 
+# 金山云
 DOMAIN, hdns.ksyun.com, REJECT
 
+# OPPO
 DOMAIN, httpdns.push.oppomobile.com, REJECT
 DOMAIN, httpdns.ocloud.oppomobile.com, REJECT
 
+# 快手
 DOMAIN, cdndns.kwd.inkuai.com, REJECT
 DOMAIN, hdns.k-dyn.com, REJECT
 DOMAIN, kuaishou.httpdns.pro, REJECT
@@ -165,11 +354,13 @@ DOMAIN, httpdns.kwd.inkuai.com, REJECT
 DOMAIN, apidns.kwd.inkuai.com, REJECT
 DOMAIN, apidns-js.kwd.inkuai.com, REJECT
 
+# 美团
 DOMAIN, httpdns.meituan.com, REJECT
 DOMAIN, httpdnsmultiapi.meituan.com, REJECT
 DOMAIN, httpdnsmultiapivip.meituan.com, REJECT
 URL-REGEX, "^http:\/\/103\.37\.155\.60\/fetch", REJECT
 
+# 网易
 DOMAIN, httpdns.music.163.com, REJECT
 DOMAIN, httpdns.n.netease.com, REJECT
 DOMAIN, httpdns-sdk.n.netease.com, REJECT
@@ -182,55 +373,73 @@ IP-CIDR, 59.111.239.62/32, REJECT, no-resolve
 IP-CIDR, 115.236.121.51/32, REJECT, no-resolve
 IP-CIDR, 115.236.121.195/32, REJECT, no-resolve
 
+# 极目未来
 DOMAIN, httpdns.zybang.com, REJECT
 
+# Keep
 DOMAIN, httpdns.calorietech.com, REJECT
 
+# 微博
 DOMAIN, dns.weibo.cn, REJECT
 IP-CIDR, 39.97.130.51/32, REJECT, no-resolve
 IP-CIDR, 39.97.128.148/32, REJECT, no-resolve
 URL-REGEX, "^http:\/\/api\.weibo\.cn\/\d+\/httpdns\/config", REJECT
 URL-REGEX, "^http:\/\/api\.weibo\.cn\/httpdns\/config", REJECT
 
-URL-REGEX, ^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/v\d\/resolv\?, REJECT
+# 知乎
+URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/v\d\/resolv\?", REJECT
 IP-CIDR, 103.41.167.237/32, REJECT, no-resolve
 IP-CIDR, 118.89.204.198/32, REJECT, no-resolve
 IP-CIDR, 182.61.194.7/32, REJECT, no-resolve
 IP-CIDR6, 2402:4e00:1200:ed00:0:9089:6dac:96b6/128, REJECT, no-resolve
 IP-CIDR6, 240c:409f:1000::/128, REJECT, no-resolve
 
+# 滴滴
 DOMAIN, hd.xiaojukeji.com, REJECT
 IP-CIDR, 116.85.2.41/32, REJECT, no-resolve
 IP-CIDR, 116.85.3.39/32, REJECT, no-resolve
-IP-CIDR, 123.207.209.142/32, REJECT, no-resolve 
+IP-CIDR, 123.207.209.142/32, REJECT, no-resolve
 IP-CIDR, 139.199.240.84/32, REJECT, no-resolve
 
+# 作业帮
 DOMAIN, httpdns.zybang.com, REJECT
 
+# 酷我音乐
 DOMAIN, serveraddr.service.kugou.com, REJECT
 DOMAIN, twns.p2ptun.qq.com, REJECT
 DOMAIN, tp2p.kg.qq.com, REJECT
 IP-CIDR, 81.71.61.216/32, REJECT, no-resolve
 
+# 陌陌
 DOMAIN, httpdns.immomo.com, REJECT
 
+# 朴朴超市
+# http://54.222.159.138:8053/httpdns/
 URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?):\d+\/httpdns\/", REJECT
 
+# http://[240e:928:1400:10::25]:8053/httpdns/
 URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]:\d+\/httpdns\/", REJECT
 
+# 作业帮
 DOMAIN, httpdns.zybang.com, REJECT
 
 [Rewrite]
+# 网易邮箱
 request if ${url} ~= /^https?:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/http\/urlConfig\.do$/i then reject_dict(200)
 
+# 虎牙
 request if ${url} ~= /^https?:\/\/cdn\.wup\.huya\.com\/monitor\/monitor\.jsp/i then reject(404)
 
+# 健康160
 request if ${url} ~= /^https:\/\/msglb\.91160\.com\/msg\/outer\/broker\/get$/i then reject_dict(200)
 
+# 喜马拉雅
 request if ${url} ~= /^https:\/\/gslbali\.ximalaya\.com\/linkeye-cloud\/httpdns\//i then reject(404)
 
+# 夸克
 request if ${url} ~= /^https:\/\/ucdc\d?-upaas\.uc\.cn\/api\/v\d\/dns_query\?/i then reject_dict(200)
 
+# 他趣
 request if ${url} ~= /^https:\/\/gw-cn\.jiaoliuqu\.com\/taqu-im-broadcast-srv\/v\d\/Comet\/get\?/i then reject_dict(200)
 
 [MitM]

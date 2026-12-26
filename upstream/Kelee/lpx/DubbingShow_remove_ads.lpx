@@ -1,26 +1,31 @@
 #!name=配音秀去广告
 #!desc=移除开屏广告、弹窗、横幅、各类关注推荐。
 #!openUrl=https://apps.apple.com/app/id746925035
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/DubbingShow.png
+#!icon=https://hub.kelee.one/icons/app/DubbingShow.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 首页 - 推荐 - 语聊横幅
 response if ${url} ~= /^https:\/\/iosapi\.peiyinxiu\.com\/Api\/live\/LiveList/i then response.json.delete("data.banners")
 
+# 首页 - 推荐 - 语聊关注推荐
 response if ${url} ~= /^https:\/\/iosapi\.peiyinxiu\.com\/api\/live\/FollowList/i then response.json.delete("obj.data")
 
+# 首页 - 关注推荐
 response if ${url} ~= /^https:\/\/iosapi\.peiyinxiu\.com\/Api\/Friend\/GetRecommendUsers/i then response.json.delete("obj.data")
 
+# 消息 - 群聊推荐
 response if ${url} ~= /^https:\/\/iosapi\.peiyinxiu\.com\/api\/Union\/HomeData/i then response.json.delete("obj.data")
 
 [Script]
-response if ${url} ~= /^https:\/\/iosapi\.peiyinxiu\.com\/Api\/Film\/GetConfigValue/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/DubbingShow/DubbingShow_remove_ads.js") with tag="移除首页底部弹窗", requires_body=true
+# 首页 - 底部弹窗
+response if ${url} ~= /^https:\/\/iosapi\.peiyinxiu\.com\/Api\/Film\/GetConfigValue/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/DubbingShow/DubbingShow_remove_ads.js") with tag="移除首页底部弹窗", requires_body=true
 
 [MitM]
 hostname=iosapi.peiyinxiu.com

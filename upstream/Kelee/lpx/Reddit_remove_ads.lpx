@@ -7,11 +7,11 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Reddit.png
+#!icon=https://hub.kelee.one/icons/app/Reddit.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
-response if ${url} ~= /^https?:\/\/gql(-fed)?\.reddit\.com/i then response.json.jq_file("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JQLang/Reddit/Reddit_remove_ads.jq")
+response if ${url} ~= /^https?:\/\/gql(-fed)?\.reddit\.com/i then response.json.jq_file("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/jq/Reddit/Reddit_remove_ads.jq")
 
 [MitM]
 hostname=gql.reddit.com, gql-fed.reddit.com

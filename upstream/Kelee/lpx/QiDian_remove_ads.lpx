@@ -1,48 +1,65 @@
 #!name=起点读书去广告
 #!desc=移除起点读书开屏广告、每日导读、各类弹窗、文末广告、搜索填充词，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id534174796
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/QiDian.png
+#!icon=https://hub.kelee.one/icons/app/QiDian.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 修改配置 - 从TCP传输强制修改为HTTP传输、青少年弹窗
 response if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/client\/getconf$/i then response.json.replace(["Data.WolfEye", "Data.CloudSetting.TeenShowFreq"], [0, 0])
 
+# 修改配置 - 移除活动页面返回推送通知频率、右下角悬浮图标、活动弹窗、福袋
 response if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/client\/getconf$/i then response.json.delete(["Data.ActivityPageBackPushNoticeFrequency", "Data.ActivityIcon", "Data.ActivityPopup", "Data.LuckBag"])
 
+# 开屏广告
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v4\/client\/getsplashscreen\?/i then reject_dict(200)
 
+# 广告下发
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/adv\//i then reject_dict(200)
 
+# 腾讯阅读广告
 request if ${url} ~= /^https:\/\/ywab\.reader\.qq\.com\/user\/experiments\/v2\?/i then reject_dict(200)
 
+# 签到
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/checkin\/simpleinfo\?/i then reject_dict(200)
 
+# 通知提醒
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/push\/getdialog\?/i then reject_dict(200)
 
+# 书架 - 每日导读
 response if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v2\/dailyrecommend\/getdailyrecommend\?/i then response.json.replace("Data.Items", "[]")
 
+# 书架 - 顶部 - 大咖荐书
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/message\/getpushedmessagelist$/i then reject_dict(200)
 
+# 书架 - 顶部 - 养书提醒
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/maintain\/playstrip$/i then reject_dict(200)
 
+# 书架 - 猜你喜欢
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/dailyrecommend\/recommendBook\?/i then reject_dict(200)
 
+# 书架 - 推广按钮
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/freshman\/bookshelfbtn$/i then reject_dict(200)
 
+# 书架 - 顶部活动
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/bookshelf\/getTopOperation$/i then reject_dict(200)
 
+# 我的页面精简
 response if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v3\/user\/getaccountpage\?/i then response.json.delete("Data.BenefitButtonList")
 
+# 搜索 - 填充词
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/booksearch\/hotWords\?/i then reject_dict(200)
 
+# 阅读页面 - 章末广告
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/followsubscribe\/showChapterEndModule\?/i then reject_dict(200)
 
+# 青少年弹窗
 request if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/young\/getconf$/i then reject_dict(200)
 
 [MitM]

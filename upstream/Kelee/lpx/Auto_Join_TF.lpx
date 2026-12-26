@@ -7,7 +7,7 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/TestFlight.png
+#!icon=https://hub.kelee.one/icons/app/TestFlight.png
 #!input=App_ID
 #!date=2026-10-02 13:57:49
 
@@ -22,6 +22,6 @@ TaskMonitor=input, "0 * * * * ?", tag=监控TF定时参数, desc=这里需要输
 DOMAIN, testflight.apple.com, PROXY
 
 [Script]
-request if ${url} ~= /^https?:\/\/testflight\.apple\.com\/v3\/accounts\/.*\/apps$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/TestFlight/CaptureAccountToken.js") with enable=${CaptureAccountToken}, tag="获取账号令牌"
-cron ${TaskCron} then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/TestFlight/AutoJoinTF.js") with enable=${RunTask}, tag="自动加入TF", timeout=600
-cron ${TaskMonitor} then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/TestFlight/AutoMonitorTF.js") with enable=${RunMonitor}, tag="监控TF位置", timeout=30
+request if ${url} ~= /^https?:\/\/testflight\.apple\.com\/v3\/accounts\/.*\/apps$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/TestFlight/CaptureAccountToken.js") with enable=${CaptureAccountToken}, tag="获取账号令牌"
+cron ${TaskCron} then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/TestFlight/AutoJoinTF.js") with enable=${RunTask}, tag="自动加入TF", timeout=600
+cron ${TaskMonitor} then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/TestFlight/AutoMonitorTF.js") with enable=${RunMonitor}, tag="监控TF位置", timeout=30

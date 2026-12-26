@@ -1,46 +1,61 @@
 #!name=雪球去广告
 #!desc=移除开屏广告、各类横幅广告、信息流广告、帖内广告、新用户定向广告、各类弹窗、股票精选推荐、基金精选推荐、聪明的投资者推荐、私募推荐、直播推荐。
 #!openUrl=https://apps.apple.com/app/id492180369
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Snowball.png
+#!icon=https://hub.kelee.one/icons/app/Snowball.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 开屏广告、帖内广告、搜索页 - 横幅广告、雪球 - 推荐 - 横幅广告
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/snowpard\/launch_strategy\/query\.json\?/i then reject_dict(200)
 
+# 自选 - 热门 - 横幅广告
 request if ${url} ~= /^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.+home_visitor_relation_config/i then reject_dict(200)
 
+# 信息流和帖内广告
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/ucprofile\/api\/user\/batchGetUserBasicInfo\.json/i then reject_dict(200)
 
+# 开户推广文字横幅
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/lightsnow\/launch\/plan\/bee\/query\.json\?/i then reject_dict(200)
 
+# 自选 - 热门 - 横幅广告
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/lightsnow\/optional\/banner\/query\.json/i then reject_dict(200)
 
+# 搜索 - 填充词
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/snowflake-theme\/query\/v1\/hot_event\/rich_tag_new\.json\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/query\/search\/ai\/v2\/recommend_search\.json\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/query\/v1\/hot_event\/tag\.json\?/i then reject_dict(200)
 
+# 股票开户 - 弹窗
 request if ${url} ~= /^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.+cube_detail_bottom_operation_trade_button/i then reject_dict(200)
 
+# 雪球股票精选、雪球基金精选、雪球聪明的投资者
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/recommend-proxy\/card\/zj_card\.json\?feed_id=207/i then reject_dict(200)
 
+# 雪球高人气股票
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/recommend-proxy\/card\/portfolio_tab_symbol\.json/i then reject_dict(200)
 
+# 主动优选、精选私募FOF
 request if ${url} ~= /^https:\/\/stock\.xueqiu\.com\/v5\/stock\/group\/recommend\/default\/list\.json/i then reject_dict(200)
 
+# 推荐直播
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/livestream\/structure\/live\/hotCard\.json/i then reject_dict(200)
 
+# 通知权限提醒、活动中心广告位（多条）、首页“开户”Tab广告、核心开户广告（平安证券）、多券商开户广告聚合、App下载广告、首页标签图登录转化广告、微信客服引流广告、微信小程序弹窗广告、券商开户路由（广告投放引擎）、用户分群标签（精准广告投放）、我的页面付费/活动入口广告
 response if ${url} ~= /^https:\/\/open\.xueqiu\.com\/mpaas\/config\/content\?.*timeline_tab_name/i then response.json.delete(["data.im_notice_show", "data.request_notice_show", "data.timeline_tab_name", "data.profileMenuConfig_anonymous_V12", "data.trade_open_account_promotion_url", "data.trade_unify_open_account_list", "data.community_ad_download_msg", "data.home_tab_dynamic", "data.home_tab_dynamic_before", "data.home_tab_dynamic_after", "data.isitor_page_login_config", "data.open_wechat_mini_app_config", "data.user_guide_contact_config", "data.brokers_router_config", "data.my_page_right_items"])
 
+# 私募 - 加群广告
 request if ${url} ~= /^https:\/\/fund\.xueqiu\.com\/fundx\/activity\/x\/web\/c\/index\/dataByCode\?/i then reject_dict(200)
 
+# 正文 - 文末相关ETF
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/analysis\/status\/v4\/underlying_product\.json\?/i then reject_dict(200)
 
+# 正文 - 大家都在问
 request if ${url} ~= /^https:\/\/api\.xueqiu\.com\/rainbow\/ai\/question\/generate\/status_question\.json\?/i then reject_dict(200)
 
 [MitM]

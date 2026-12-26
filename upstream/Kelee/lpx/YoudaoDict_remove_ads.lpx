@@ -1,23 +1,26 @@
 #!name=网易有道词典去广告
 #!desc=移除开屏广告、弹窗广告、右上角推广。
 #!openUrl=https://apps.apple.com/app/id353115739
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/YoudaoDict.png
+#!icon=https://hub.kelee.one/icons/app/YoudaoDict.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
-ad-sdk-config.youdao.com
+DOMAIN, ad-sdk-config.youdao.com, REJECT
 
 [Rewrite]
+# 首页右上角推广
 response if ${url} ~= /^https:\/\/dict\.youdao\.com\/homepage\/toolbar\/get\//i then response.json.delete("data.vipTag")
 
+# 弹窗
 request if ${url} ~= /^https:\/\/dict\.youdao\.com\/vip\/activity\/startup\//i then reject_dict(200)
 
+# VIP活动
 request if ${url} ~= /^https:\/\/dict\.youdao\.com\/vip\/activity\/retention\/configs\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/dict\.youdao\.com\/vip\/activity\/retention\/match\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/dict\.youdao\.com\/vip\/user\/paid\/guide\?/i then reject_dict(200)

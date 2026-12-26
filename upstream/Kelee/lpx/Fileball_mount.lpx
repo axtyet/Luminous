@@ -6,12 +6,13 @@
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
-#!homepage=https://github.com/luestr/ProxyResource/blob/main/Resource/Markdown/Fileball/README.md
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Fileball.png
+#!homepage=http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/Resource/Markdown/Fileball/README.md
+#!icon=https://hub.kelee.one/icons/app/Fileball.png
 #!date=2026-10-02 13:57:49
 
 [Script]
-request if ${url} ~= /^http:\/\/(aliyun|quark|pikpak)\.example\.com/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/Fileball/Fileball_mount.js") with tag="三合一网盘挂载", requires_body=true
+# 阿里云盘、夸克网盘和PikPak网盘挂载
+request if ${url} ~= /^http:\/\/(aliyun|quark|pikpak)\.example\.com/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/Fileball/Fileball_mount.js") with tag="三合一网盘挂载", requires_body=true
 
 [MitM]
 hostname=aliyun.example.com, quark.example.com, pikpak.example.com,

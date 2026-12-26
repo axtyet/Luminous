@@ -1,38 +1,50 @@
 #!name=百度文库去广告
 #!desc=移除开屏广告、横幅广告、弹窗广告、信息流推广、搜索发现、热门搜索、资料库搜索推荐，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id426340811
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BaiduWenku.png
+#!icon=https://hub.kelee.one/icons/app/BaiduWenku.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 开屏广告
 request if ${url} ~= /^https:\/\/appwk\.baidu\.com\/xpage\/interface\/wknaad\?/i then reject_dict(200)
 
+# 首页 - 横幅推广
 response if ${url} ~= /^https:\/\/appwk\.baidu\.com\/appapi\/index\/home\?/i then response.json.delete(["data.bannerInfo", "data.bannerList", "data.bannerListV2"])
 
+# 首页 - 负一楼、资料库 - AI工具推荐
 response if ${url} ~= /^https:\/\/(appwk|tanbi)\.baidu\.com\/gsula\/sula\/syncmrecall$/i then response.json.delete("data.items")
 
+# 首页 - 内容推荐
 response if ${url} ~= /^https:\/\/appwk\.baidu\.com\/appapi\/index\/tab\?/i then response.json.delete("data")
 
+# 搜索 - 热门搜索
 request if ${url} ~= /^https:\/\/appwk\.baidu\.com\/appapi\/search\/hot\?/i then reject_dict(200)
 
+# 搜索 - 搜索发现
 request if ${url} ~= /^https:\/\/appwk\.baidu\.com\/naapi\/search\/wkhotwords\?/i then reject_dict(200)
 
+# 我的 - 作品推荐
 response if ${url} ~= /^https:\/\/appwk\.baidu\.com\/appapi\/forum\/feed\?reqMode=wenkuapp_main_feed/i then response.json.delete("data")
 
+# 我的 - 会员任务
 request if ${url} ~= /^https:\/\/appwk\.baidu\.com\/appapi\/task\/viptasklist\?/i then reject_dict(200)
 
+# 弹窗
 request if ${url} ~= /^https:\/\/appwk\.baidu\.com\/activity\/interface\/wkapppopup\?/i then reject_dict(200)
 
+# 正文 - 经选文档推荐
 request if ${url} ~= /^https:\/\/appwk\.baidu\.com\/appapi\/abg\/index\?/i then reject_dict(200)
 
+# 我的 - 我的收藏 - 为你推荐
 request if ${url} ~= /^https:\/\/appwk\.baidu\.com\/naapi\/recommend\/recommenddoc\?/i then reject_dict(200)
 
+# 资料库 - 搜资料库 - 为你推荐
 request if ${url} ~= /^https:\/\/appwk\.baidu\.com\/naapi\/recommend\/vipdoccard\?/i then reject_dict(200)
 
 [MitM]

@@ -1,22 +1,25 @@
 #!name=口袋壁纸去广告
 #!desc=移除悬浮广告，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id1462738233
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ShoujiDesk.png
+#!icon=https://hub.kelee.one/icons/app/ShoujiDesk.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 搜索 - 热门搜索
 request if ${url} ~= /^https:\/\/api\.tdz5\.com\/search\/hotword\?/i then reject_dict(200)
 
+# 搜索 - 最热铃声
 request if ${url} ~= /^https:\/\/api\.tdz5\.com\/ring\/hot\?/i then reject_dict(200)
 
 [Script]
-response if ${url} ~= /^https:\/\/api\.tdz5\.com\/base\/init\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/ShoujiDesk/base_init.js") with tag="移除首页广告配置", requires_body=true
+# 首页初始化配置 - 移除广告配置、下载限制、主题配置
+response if ${url} ~= /^https:\/\/api\.tdz5\.com\/base\/init\?/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/ShoujiDesk/base_init.js") with tag="移除首页广告配置", requires_body=true
 
 [MitM]
 hostname=api.tdz5.com

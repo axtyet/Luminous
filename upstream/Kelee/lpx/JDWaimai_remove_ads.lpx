@@ -1,26 +1,32 @@
 #!name=京东外卖去广告
 #!desc=移除首页推广、点评页面非美食内容、购物车及我的页面推荐、搜索发现、搜索榜单，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id6752605146
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JDWaimai.png
+#!icon=https://hub.kelee.one/icons/app/JDWaimai.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 首页 - 搜索栏填充词、品牌饭卡、权益中心、七鲜小厨、求真官
 response if ${url} ~= /^https:\/\/color\.jddj\.com\/client\.action\?functionId=hours_home$/i then response.json.jq("del(.result.config.searchFloor.data[].searchWords) | .result.data |= map(if .tnConfigVO?.businessCode == \"nearby_HourlyGo_Operation_Tags\" then empty else . end)")
 
+# 我的 - 猜你喜欢
 request if ${url} ~= /^https:\/\/color\.jddj\.com\/client\.action\?functionId=uniformRecommend/i then reject_dict(200)
 
+# 我的 - 权益推广、外卖福利推广、钱包
 response if ${url} ~= /^https:\/\/color\.jddj\.com\/client\.action\?functionId=wmHome$/i then response.json.jq("(.floors |= map(del(.data.tnData.newsInfo?))) | .floors |= (map(select(.mId != \"newWalletIdFloor\" and .mId != \"recommendfloor\"))) | .floors |= (map(.data |= (if .tnData? then del(.tnData.cardList, .tnData.cardListStatic, .tnData.walletList) else . end)))")
 
+# 点评 - 搜索栏填充词、种草提示
 response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action$/i then response.json.delete(["data.searchDTO.searchWords", "data.wishlistDTO.bubbleTip"])
 
+# 点评 - 顶部功能入口、品质美味研究所横幅、中部类别标签
 response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action$/i then response.json.jq(".data.tabList |= (map(select(.code == \"recommendation\" or .code == \"find_food\")) | map(if .code == \"recommendation\" then .dpHomeFeedTabResultDTOList = .dpHomeFeedTabResultDTOList[0:2] else . end | .dpHomeBannerResultDTOList = []))")
 
+# 搜索 - 搜索发现、榜单
 request if ${url} ~= /^https:\/\/color\.jddj\.com\/client\.action\?functionId=search_recommendRanking$/i then reject_dict(200)
 
 [MitM]

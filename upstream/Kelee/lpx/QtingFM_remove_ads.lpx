@@ -1,13 +1,13 @@
 #!name=蜻蜓FM去广告
 #!desc=移除开屏广告、信息流广告、各类相关内容推荐，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id506685538
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/QtingFM.png
+#!icon=https://hub.kelee.one/icons/app/QtingFM.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
@@ -15,38 +15,55 @@ DOMAIN, ad.qtfm.cn, REJECT
 DOMAIN, adlaunch.qtfm.cn, REJECT
 
 [Rewrite]
+# AI助手
 request if ${url} ~= /^https:\/\/app\.qtfm\.cn\/recommendapi\/v8\/ai_assistant_point$/i then reject_dict(200)
 
+# 首页 - 签到图标
 request if ${url} ~= /^https:\/\/app\.qtfm\.cn\/m-bff\/v1\/signin\/show_homepage_icon$/i then reject_dict(200)
 
+# 首页 - 头图
 request if ${url} ~= /^https:\/\/app\.qtfm\.cn\/recommendapi\/v\d\/emotion$/i then reject(404)
 
+# 首页 - 搜索填充词
 request if ${url} ~= /^https:\/\/search\.qtfm\.cn\/v\d\/keyword\/default$/i then reject(404)
 
+# 首页 - 签到图标
 response if ${url} ~= /^https:\/\/app\.qtfm\.cn\/m-bff\/v\d\/signin\/show_homepage_icon$/i then response.json.replace("data.display_icon", false)
 
+# 首页 - 精简板块
 response if ${url} ~= /^https:\/\/app\.qtfm\.cn\/recommendapi\/v\d\/hotpage\?/i then response.json.jq(".data.head |= map(select(.type == \"IconGrid\")) | .data.feeds |= map(select(.type == \"Channel\" or .type == \"Radio\" or .type == \"ListenListChannel\"))")
 
+# 播放器 - 相关推荐
 response if ${url} ~= /^https:\/\/app\.qtfm\.cn\/m-bff\/v\d\/channel\/\d{6}\/playpage\/\d{8}/i then response.json.delete(["data.related_recommend", "data.recommend_bar"])
 
+# 播放器 - 积分任务
 request if ${url} ~= /^https:\/\/app\.qtfm\.cn\/m-bff\/v1\/user\/task\/play$/i then reject_dict(200)
 
+# 我听 - 横幅推广
 response if ${url} ~= /^https:\/\/app\.qtfm\.cn\/m-bff\/v\d\/mylistenpage/i then response.json.delete("data.banner")
 
+# 我听 - 猜你喜欢
 request if ${url} ~= /^https:\/\/app\.qtfm\.cn\/m-bff\/v\d\/i_listen\/guess_you_like\?/i then reject_dict(200)
 
+# 我听 - 收藏 - 专辑
 request if ${url} ~= /^https:\/\/recpage-c\.qtfm\.cn\/v\d\/favorites$/i then reject_dict(200)
 
+# 我听 - 关注 - 推荐主播
 request if ${url} ~= /^https:\/\/user\.qtfm\.cn\/u\d\/api\/v\d\/user\/following_podcaster\?/i then reject_dict(200)
 
+# 我听 - 已购 - 专辑 - 更多内容
 response if ${url} ~= /^https:\/\/app\.qtfm\.cn\/m-bff\/v\d\/subscribed_channels\?/i then response.json.delete("data.recommends")
 
+# 我的页面
 request if ${url} ~= /^https:\/\/entry\.qtfm\.cn\/api\/v\d\/personal\/\?carrier/i then reject_dict(200)
 
+# 专辑 - 会员推广横幅 
 response if ${url} ~= /^https:\/\/app\.qtfm\.cn\/m-bff\/v1\/channelpage\/\d+$/i then response.json.delete(["data.vip_recommend", "data.recommend_delivery"])
 
+# 搜索 - 搜索发现、热门搜索
 request if ${url} ~= /^https:\/\/search\.qtfm\.cn\/v3\/entry$/i then reject_dict(200)
 
+# 会员推广配置
 request if ${url} ~= /^https:\/\/woqt2\.qtfm\.cn\/v2\/userConfig\?/i then reject_dict(200)
 
 [MitM]

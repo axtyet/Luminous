@@ -1,29 +1,36 @@
 #!name=贝壳找房去广告
 #!desc=移除开屏广告、弹窗广告、悬浮广告、信息流推广、我家页面的装修推荐。移除我的页面的专属推荐、游戏入口、钱包入口。
 #!openUrl=https://apps.apple.com/app/id1347663353
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Beike.png
+#!icon=https://hub.kelee.one/icons/app/Beike.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 开屏广告、弹窗
 response if ${url} ~= /^https:\/\/apps\.api\.ke\.com\/platform\/shellapp\/homepage\/initData\/mini\?/i then response.json.delete(["data.bootpage", "data.bottom_bar_activity"])
 request if ${url} ~= /^https:\/\/apps\.api\.ke\.com\/config\/config\/bootpage\?/i then reject_dict(200)
 
+# 我的 - 房源专属推荐
 request if ${url} ~= /^https:\/\/apps\.api\.ke\.com\/platform\/shellapp\/userCenter\/feed\?/i then reject_dict(200)
 
+# 我的 - 左上角贝壳岛屋游戏入口
 response if ${url} ~= /^https:\/\/apps\.api\.ke\.com\/platform\/shellapp\/userCenter\/info\?/i then response.json.delete("data.islandModule")
 
+# 我的 - 钱包入口
 response if ${url} ~= /^https:\/\/apps\.api\.ke\.com\/platform\/shellapp\/userCenter\/info\?/i then response.json.jq("del(.data.mainIcons.list[] | select(.indexKey == \"coupon\"))")
 
+# 我家 - 让家变美推荐信息
 response if ${url} ~= /^https:\/\/apps\.api\.ke\.com\/platform\/shellapp\/myhome\/pagedetail\?/i then response.json.jq(".data.moduleList |= map(select(.tab != \"myHomeDecorV4\"))")
 
+# 右小角悬浮广告
 request if ${url} ~= /^https:\/\/apps\.api\.ke\.com\/config\/config\/getactivityconfig\?/i then reject_dict(200)
 
+# 首页 - 信息流只保留房源信息
 response if ${url} ~= /^https:\/\/apps\.api\.ke\.com\/platform\/shellapp\/homepage\/feed\?/i then response.json.jq(".data.list |= map(select(.cardType == \"houseContainer\" or .cardType == \"houseV2\" or .cardType == \"houseV3\" or .cardType == \"rentHouseDiscount\" or .cardType == \"decorationCase\"))")
 
 [MitM]

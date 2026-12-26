@@ -1,33 +1,41 @@
 #!name=摩托范去广告
 #!desc=移除开屏广告、弹窗广告、横幅广告、文末广告及相关文章推荐、广告下发，移除我的页面商品推荐，精简搜索页面。
 #!openUrl=https://apps.apple.com/app/id1234889389
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MotorFans.png
+#!icon=https://hub.kelee.one/icons/app/MotorFans.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 广告下发
 request if ${url} ~= /^https:\/\/api\.58moto\.com\/advert\//i then reject_dict(200)
 
+# 商品推荐
 request if ${url} ~= /^https:\/\/api\.58moto\.com\/mall\/goods\/self\/list\?/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/api\.58moto\.com\/mall\/goods\/self\/homeList\?/i then reject_dict(200)
 
+# 正文 - 底部阅读提示
 request if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do$/i then reject_dict(200)
 
+# 首页 - 关注 - 作者推荐
 response if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do\?action=22025/i then response.body.mock("json", "{\"code\":0,\"msg\":\"success\"}", 200)
 
+# 首页 - 关注 - 精选内容
 response if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do\?action=22038/i then response.body.mock("json", "{\"code\":0,\"msg\":\"success\"}", 200)
 
+# 正文 - 文末文章推荐
 response if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/labelController\.do\?action=20112/i then response.body.mock("json", "{\"code\":0,\"msg\":\"success\"}", 200)
 
+# 正文 - 文末商品推荐
 response if ${url} ~= /^https:\/\/api\.58moto\.com\/forum\/public\/businessEssayController\.do\?action=22004/i then response.json.delete("data.link")
 
 [Script]
-response if ${url} ~= /^https:\/\/api\.58moto\.com\/expands\/config\/appWholeConfig\?key=app_whole_config$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/MotorFans/MotorFans_remove_ads.js") with tag="修改配置", requires_body=true
+# 修改配置
+response if ${url} ~= /^https:\/\/api\.58moto\.com\/expands\/config\/appWholeConfig\?key=app_whole_config$/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/MotorFans/MotorFans_remove_ads.js") with tag="修改配置", requires_body=true
 
 [MitM]
 hostname=api.58moto.com

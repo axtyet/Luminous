@@ -1,29 +1,48 @@
 #!name=网易大神去广告
 #!desc=移除开屏广告，精简大量冗余的配置文件，精简我的页面。
 #!openUrl=https://apps.apple.com/app/id1359055423
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/NetEaseGodlike.png
+#!icon=https://hub.kelee.one/icons/app/NetEaseGodlike.png
 #!date=2026-10-02 13:57:49
 
 [Rewrite]
+# 账号绑定与角色管理功能的配置 result.appInfoList
+# 游戏圈子的配置 result.squareList
+# 游戏中的游戏详情配置 result.gameCenterList
+# 游戏的成就勋章配置 result.squareMedals
 
+# 脚本匹配的URL是"/v1/app/base/conf/static/start-config?os=ios"
 
+# 精简配置
+# 保留"result.updateConfig"对象下"module"的值是字符串类型的"APP设置"或"暴雪服务中心"或"Lynx配置"或"工程模式配置"或"我页配置"或"动态配置"或"资源包配置"或"北斗策略ID配置"或"小程序通用基础配置"或"小程序跳转"或"聊天配置"或"意见反馈配置"或"我页ios充值"或"ios升级配置"或"大神积分"或"圈子2.0配置"或"大神用户基础配置"或"分享来源"或"语音房配置"或"圈子配置"或"新手引导配置"的对象
 
+# 我的页面 - 福利中心配置
+# 删除"result.updateConfig[*].itemList"数组中"value"的值是"welfare_centre_config"的对象
 
+# 游戏中心
+# 删除JSON数组"result.gameCenterList"
 
+# APP设置精简
+# 删除"result.updateConfig[*].itemList"数组中"name"的值是"im_ai_pet"或"privilege_center"或"android_dns_check_list_md5"或"android_web_scheme_white_list"或"cbg_me_tab"或"group_square_entrance"或"game_download_btn_in_square"或或"welfare_video_entrance"或"spotlight_daily_reddot"或"game_center_switch"或"ios_game_center_switch"或"首页banner"或"discovery_video_switch"或"square_widgets"或"feed_show_game_info_switch"或"book_game_square_switch"或"square_videoMode"或"video_widget_control"或"video_widget_cbg_blacklist"或"video_stream_friends_avatar_show"或"immerse_video_stream_friends_action_forbid"或"cc_video"或"商品推荐"或"Android资源包"或"Android字体资源包2"或"banner列表"或"看点-直播tab显示限定绑定指定圈子"或"ad_blablabla_limit"或"immersive_feed_exit_popup"或"ulink_launch_ad_filter_games"或"问问AI-跳转智能体"或"问问AI-跳转智能体3.99以后"或"mini_program_popup_map"或"android_ipv6"或"square_redbook_mode"或"im_h5_activity_widget_url"或"Im_Ad_Slot"或"square_popup"或"gamechannel_tab"或"systemChat_first_section"或"android_resource_check"或"cbg_ad_switch"或"discover_recommend_switch"或"ios_welfare_module_switch"的对象
 
+# 底栏
+# 删除"result.updateConfig[*].itemList[*].itemList"数组中"name"的值是"视频"或"游戏"的对象
 
+# 游戏圈子 - 游戏列表
+# https://god.gameyw.netease.com/v1/app/square/getSelectSquareList?
 
+# -----------------------------
 
+# 广告下发
 request if ${url} ~= /^https:\/\/god\.gameyw\.netease\.com\/v\d\/ad/i then reject(404)
 
 [Script]
-response if ${url} ~= /^https:\/\/app-conf\.ds\.163\.com\/v1\/app\/base\/conf\/static\/start-config\?os=ios/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/kelee/JavaScript/NetEaseGodlike/NetEaseGodlike_remove_ads.js") with tag="网易大神去广告", timeout=10, requires_body=true
+response if ${url} ~= /^https:\/\/app-conf\.ds\.163\.com\/v1\/app\/base\/conf\/static\/start-config\?os=ios/i then script("https://raw.githubusercontent.com/axtyet/Luminous/main/upstream/Kelee/Resource/hub.kelee.one/js/NetEaseGodlike/NetEaseGodlike_remove_ads.js") with tag="网易大神去广告", timeout=10, requires_body=true
 
 [MitM]
 hostname=god.gameyw.netease.com, app-conf.ds.163.com

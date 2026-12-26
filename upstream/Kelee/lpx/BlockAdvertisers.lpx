@@ -1,18 +1,20 @@
 #!name=广告平台拦截器
 #!desc=此插件是所有去广告插件的依赖，只针对广告平台处理。你依然需要安装其他去广告插件来搭配使用，并确保此插件始终排序在顶部。\n\n支持拦截腾讯、字节跳动、快手、百度、邑盟、倍孜、艾狄墨搏、袤博、极光、个推、友盟、阿里巴巴、阿里妈妈、阿里百川、超级汇川、优比客思、秒针、网易、美团、小米、京东、天目、讯飞、泛连、锐讯灵通、聚次方、美数、嗨量、维快网络、变现猫、章鱼、分秒、泰之菩、翼信、快易、数萤技术、方麟、益起、上量优选、新义互联、腾云天下、布里奇、塔酷、丽声、推啊、旺脉、新度博望、新多广告、快易科技、封狐信息、互裕科技、旺脉信息、佳量动力、享点科技、游昆信息、小川科技、旺脉科技、萃弈、泛为、米漫、易量跃动、秒针、贵士移动、星讯、倍业科技、创聚科技、硬核聚视、数因科技、芒拓网络、上海领页、神蓍科技、酷盈、凡提科技、亿帆、作业帮、畅行未来、华夏乐游、邑维、趣小猫、极准网络、元气智广、Google、SupersonicAds、APPSAD、Adjust、Sigmob、TradPlus、Fancy、MedPro、AppLovin、Unity3D、Tapjoy、Liftoff、Vungle、Moloco、Smadex、Tapad、Appier、InMobi、AppsFlyer、AppLovin、Moloco、RayJump、RixEngine、Amazon、Skarb、Amplitude、ToBid、UMS等广告平台的广告请求，更适合iOS平台的应用。
 #!openUrl=
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告, 依赖
 #!system=
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Website_icon/120px/TencentAd.png
+#!icon=https://hub.kelee.one/icons/website/TencentAd.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
+# 通用广告
 DOMAIN-KEYWORD, adstrategy, REJECT
 
+# 字节跳动广告
 AND, ((DOMAIN-KEYWORD, tnc), (OR, ((DOMAIN-SUFFIX, capcutapi.com), (DOMAIN-SUFFIX, zijieapi.com), (DOMAIN-SUFFIX, isnssdk.com), (DOMAIN-SUFFIX, toutiaoapi.com), (DOMAIN-SUFFIX, bytedance.com), (DOMAIN-SUFFIX, snssdk.com), (DOMAIN-SUFFIX, sgsnssdk.com)))), DIRECT
 
 AND, ((DOMAIN-KEYWORD, -ad-), (DOMAIN-SUFFIX, byteimg.com)), REJECT
@@ -32,23 +34,31 @@ DOMAIN-KEYWORD, -ad-sign.byteimg.com, REJECT
 DOMAIN-KEYWORD, -ad.byteoversea.com, REJECT
 DOMAIN-KEYWORD, asiad.byteactivity, REJECT
 
+# 讯飞AI营销
 DOMAIN-KEYWORD, iflyad.bj.openstorage.cn, REJECT
 DOMAIN-KEYWORD, bjimp.voiceads.cn, REJECT
 
+# 美数科技
 DOMAIN-SUFFIX, 1rtb.net, REJECT
 DOMAIN-SUFFIX, 1rtb.com, REJECT
 
+# 亿帆
 DOMAIN-SUFFIX, yfanads.com, REJECT
 
+# 嗨量科技 - 海贝巨量
 DOMAIN-SUFFIX, halomobi.com, REJECT
 
+# 维快网络 - ADHUB
 DOMAIN-SUFFIX, hubcloud.com.cn, REJECT
 
+# InMobi - 邑盟信息技术（上海）有限公司
 DOMAIN-SUFFIX, inmobi.cn, REJECT
 
+# 北京锐讯灵通科技有限公司
 DOMAIN-SUFFIX, uyunad.com, REJECT
 DOMAIN-SUFFIX, puata.info, REJECT
 
+# 快手联盟 - 广告服务商
 DOMAIN, gdfp.gifshow.com, REJECT
 DOMAIN, open.e.kuaishou.com, REJECT
 DOMAIN, open.e.kuaishou.cn, REJECT
@@ -57,10 +67,13 @@ DOMAIN-SUFFIX, partner.gifshow.com, REJECT
 DOMAIN-SUFFIX, adukwai.com, REJECT
 DOMAIN-SUFFIX, adkwai.com, REJECT
 
+# SupersonicAds
 DOMAIN-SUFFIX, supersonicads.com, REJECT
 
+# APPSAD
 DOMAIN-SUFFIX, appsad.cn, REJECT
 
+# 上海倍孜
 DOMAIN-SUFFIX, beizi.biz, REJECT
 DOMAIN-SUFFIX, ad-scope.com.cn, REJECT
 DOMAIN-SUFFIX, adn-plus.com.cn, REJECT
@@ -73,8 +86,10 @@ DOMAIN-SUFFIX, adscope.xyz, REJECT
 DOMAIN-SUFFIX, beizi.info, REJECT
 DOMAIN-SUFFIX, beizi.online, REJECT
 
+# 秒针系统 - 广告服务商
 DOMAIN-SUFFIX, miaozhen.com, REJECT
 
+# 艾狄墨搏 - 广告服务商
 DOMAIN-SUFFIX, admobile.top, REJECT
 DOMAIN-SUFFIX, tianmu.mobi, REJECT
 DOMAIN-SUFFIX, admobile.mobi, REJECT
@@ -82,20 +97,24 @@ DOMAIN-SUFFIX, admobile.net.cn, REJECT
 DOMAIN-SUFFIX, popadshop.com, REJECT
 DOMAIN-SUFFIX, admobile.vip, REJECT
 
+# 上海游昆信息技术有限公司
 DOMAIN-SUFFIX, yksdks.com, REJECT
 DOMAIN-SUFFIX, dutils.com, REJECT
 
+# 袤博 - 广告服务商
 DOMAIN, init.sms.mob.com, DIRECT
 DOMAIN, sdkapi.sms.mob.com, DIRECT
 DOMAIN, code.sms.mob.com, DIRECT
 DOMAIN-SUFFIX, mob.com, REJECT
 
+# 极光 - 广告服务商
 DOMAIN, smartop-sdkapi.jiguang.cn, DIRECT
 DOMAIN, sdk.verification.jiguang.cn, DIRECT
 DOMAIN-SUFFIX, jiguang.cn, REJECT
 DOMAIN-SUFFIX, jpush.cn, REJECT
 DOMAIN-SUFFIX, jpush.io, REJECT
 
+# 百度联盟 - 广告服务商
 DOMAIN, afd.baidu.com, REJECT
 DOMAIN, als.baidu.com, REJECT
 DOMAIN, bgg.baidu.com, REJECT
@@ -116,6 +135,7 @@ DOMAIN, miao.baidu.com, REJECT
 DOMAIN-SUFFIX, union.baidu.cn, REJECT
 DOMAIN-SUFFIX, union.baidu.com, REJECT
 
+# 腾讯
 DOMAIN, tdid.m.qq.com, REJECT
 DOMAIN, adsmind.gdtimg.com, REJECT
 DOMAIN, adsmind.ugdtimg.com, REJECT
@@ -126,9 +146,11 @@ DOMAIN, info6.video.qq.com, REJECT
 DOMAIN, ios.bugly.qq.com, REJECT
 DOMAIN, pro.bugly.qq.com, REJECT
 DOMAIN, ios.video.mpush.qq.com, REJECT
+# DOMAIN, mazu.m.qq.com, REJECT // 误杀
 DOMAIN, otheve.beacon.qq.com, REJECT
 DOMAIN, pgdt.gtimg.cn, REJECT
 DOMAIN, pgdt.ugdtimg.com, REJECT
+# DOMAIN, qzonestyle.gtimg.cn, REJECT // 误杀
 DOMAIN, qzs.gdtimg.com, REJECT
 DOMAIN, qzs.qq.com, REJECT
 DOMAIN, rmonitor.qq.com, REJECT
@@ -156,6 +178,7 @@ DOMAIN-SUFFIX, gdtimg.com, REJECT
 DOMAIN-SUFFIX, ugdtimg.com, REJECT
 IP-CIDR, 47.110.187.87/32, REJECT, no-resolve
 
+# 分秒网络
 DOMAIN-SUFFIX, opadlink.com, REJECT
 DOMAIN-SUFFIX, staevent.work, REJECT
 DOMAIN-SUFFIX, openinstall.online, REJECT
@@ -175,10 +198,12 @@ DOMAIN-SUFFIX, openinstall.io, REJECT
 DOMAIN-SUFFIX, statsinstall.xyz, REJECT
 DOMAIN-SUFFIX, statchannel.top, REJECT
 
+# 个推
 DOMAIN-SUFFIX, getui.com, REJECT
 DOMAIN-SUFFIX, getui.net, REJECT
 DOMAIN-SUFFIX, igexin.com, REJECT
 
+# 友盟
 DOMAIN-SUFFIX, umtrack.com, REJECT
 DOMAIN-SUFFIX, umeng.com, REJECT
 DOMAIN-SUFFIX, umsns.com, REJECT
@@ -211,12 +236,16 @@ DOMAIN-SUFFIX, umtrack.com, REJECT
 DOMAIN-SUFFIX, um1.cn, REJECT
 DOMAIN-SUFFIX, umsns.com, REJECT
 
+# FUNLINK - 北京泛连科技
 DOMAIN-SUFFIX, adfunlink.com, REJECT
 
+# 天目 - 广告服务商
 DOMAIN-SUFFIX, tianmu.mobi, REJECT
 
+# 上海优比客思科技有限公司 - 广告服务商
 DOMAIN-SUFFIX, ubixioe.com, REJECT
 
+# 阿里巴巴
 DOMAIN, ossgw.alicdn.com, REJECT
 DOMAIN, ems.youku.com, REJECT
 DOMAIN, hudong.alicdn.com, REJECT
@@ -230,10 +259,12 @@ DOMAIN, applog.uc.cn, REJECT
 DOMAIN, atoken.m.taobao.com, REJECT
 AND, ((DOMAIN-KEYWORD, adash), (DOMAIN-SUFFIX, ut.taobao.com)), REJECT
 
+# 阿里百川
 DOMAIN, baichuan-sdk.alicdn.com, REJECT
 DOMAIN, acs4baichuan.m.taobao.com, REJECT
 DOMAIN, nbsdk-baichuan.alicdn.com, REJECT
 
+# 阿里妈妈
 DOMAIN, api.sm.cn, REJECT
 DOMAIN, c.sm.cn, REJECT
 DOMAIN, content-understand-strategy.sm.cn, REJECT
@@ -245,63 +276,87 @@ DOMAIN, logrcv.aiclk.com, REJECT
 DOMAIN, acjs.aliyun.com, REJECT
 DOMAIN, retcode.alicdn.com, REJECT
 DOMAIN, arms-retcode.aliyuncs.com, REJECT
+# DOMAIN, at.alicdn.com, REJECT // 误杀
 
+# 凡提科技（阿里系） - OneAD
 DOMAIN-SUFFIX, iytcdn.com, REJECT
 
+# 超级汇川
 DOMAIN, huichuan.sm.cn, REJECT
 DOMAIN, huichuan-mc.sm.cn, REJECT
 DOMAIN, api.sm.cn, REJECT
 
+# 网易
 DOMAIN, nex.163.com, REJECT
 DOMAIN, iad.g.163.com, REJECT
 DOMAIN, gorgon.youdao.com, REJECT
 
+# 小米
 DOMAIN-SUFFIX, ad.xiaomi.com, REJECT
 
+# 美团
 DOMAIN, al-log.d.meituan.net, REJECT
 DOMAIN, babel-statistics-android.d.meituan.net, REJECT
 DOMAIN, maplocatesdksnapshot.d.meituan.net, REJECT
 DOMAIN, metrics-picture.d.meituan.net, REJECT
 DOMAIN, route-stats.d.meituan.net, REJECT
 
+# 京东
 DOMAIN, dsp-x.jd.com, REJECT
 DOMAIN, im-x.jd.com, REJECT
 DOMAIN, xlog.jd.com, REJECT
 DOMAIN, janapi.jd.com, REJECT
+# DOMAIN, dg.k.jd.com, REJECT
 
+# 聚次方 - TopOn
 DOMAIN-SUFFIX, toponadss.com, REJECT
 DOMAIN-SUFFIX, toponad.com, REJECT
 
+# 塔酷信息
 DOMAIN-SUFFIX, motowoo.com, REJECT
 
+# 变现猫
 DOMAIN, guide2.bianxianmao.com, REJECT
 
+# 章鱼移动
 DOMAIN, sdk.zhangyuyidong.cn, REJECT
 DOMAIN, sdklog.zhangyuyidong.cn, REJECT
 DOMAIN-SUFFIX, adintl.cn, REJECT
 
+# 上海泰之菩信息科技有限公司
 DOMAIN-SUFFIX, adtaipo.com, REJECT
 
+# 浙江翼信科技有限公司
 DOMAIN-SUFFIX, adx.yixin.im, REJECT
 
+# 天津快易科技有限公司
 DOMAIN-SUFFIX, kuaiyiad.com, REJECT
 
+# 天脉移动广告平台
 DOMAIN-SUFFIX, adtianmai.com, REJECT
 
+# 数萤技术
 DOMAIN-SUFFIX, readgps.com, REJECT
 
+# 方麟数字营销
 DOMAIN-SUFFIX, fanglinad.com, REJECT
 
+# 益起广告
 DOMAIN-SUFFIX, 17admob.com, REJECT
 
+# 北京上量优选科技有限公司
 DOMAIN-SUFFIX, slyxmobi.com, REJECT
 
+# 新义互联
 DOMAIN-SUFFIX, mobrtb.com, REJECT
 
+# 枫岚互联
 DOMAIN-SUFFIX, maplehaze.cn, REJECT
 
+# 北京腾云天下科技有限公司
 DOMAIN-SUFFIX, lnk0.com, REJECT
 
+# 布里奇信息科技有限公司
 DOMAIN-SUFFIX, bridgeoos.com, REJECT
 DOMAIN-SUFFIX, anythinktech.com, REJECT
 DOMAIN-SUFFIX, birdgesdk.com, REJECT
@@ -311,6 +366,7 @@ DOMAIN-SUFFIX, anyrtb.com, REJECT
 DOMAIN-SUFFIX, anythinktech.com, REJECT
 DOMAIN-SUFFIX, combocn.com, REJECT
 
+# 北京数因科技有限公司
 DOMAIN-SUFFIX, beanxin.com, REJECT
 DOMAIN-SUFFIX, letway.cn, REJECT
 DOMAIN-SUFFIX, newitai.com, REJECT
@@ -320,20 +376,27 @@ DOMAIN-SUFFIX, artcto.com, REJECT
 DOMAIN-SUFFIX, wayio.cn, REJECT
 DOMAIN-SUFFIX, iaddata.com, REJECT
 
+# 海南丽声影视文化传播有限公司
 DOMAIN, ad-evods.tianya.tv, REJECT
 
+# 杭州推啊网络科技有限公司
 DOMAIN-SUFFIX, tuia.cn, REJECT
 
+# 上海旺脉信息科技集团有限公司
 DOMAIN-SUFFIX, 66mobi.com, REJECT
 
+# 深圳新度博望科技有限公司
 DOMAIN-SUFFIX, xdplt.com, REJECT
 
+# 中国银联
 DOMAIN, ads.cup.com.cn, REJECT
 
+# Adjust
 DOMAIN-SUFFIX, adjust.com, REJECT
 DOMAIN-SUFFIX, adjust.io, REJECT
 DOMAIN-SUFFIX, adjust.net.in, REJECT
 
+# Google
 DOMAIN, app-analytics-services.com, REJECT
 DOMAIN, odm.app-ads-services.com, REJECT
 DOMAIN, firebaselogging-pa.googleapis.com, REJECT
@@ -344,139 +407,199 @@ DOMAIN-SUFFIX, doubleclick-cn.net, REJECT
 DOMAIN-SUFFIX, googlesyndication.com, REJECT
 DOMAIN-SUFFIX, googlesyndication-cn.com, REJECT
 
+# 新多广告
 DOMAIN-SUFFIX, xinduoad.com, REJECT
 
+# 快易科技
 DOMAIN-SUFFIX, kuaiyiad.com, REJECT
 
+# 封狐信息
 DOMAIN, statis.miwuad.com, REJECT
 
+# Sigmob
 DOMAIN-SUFFIX, sigmob.cn, REJECT
 
+# 互裕科技
 DOMAIN-SUFFIX, richmob.cn, REJECT
 
+# 旺脉信息
 DOMAIN-SUFFIX, 66mobi.com, REJECT
 
+# 佳量动力
 DOMAIN, ad.shunchangzhixing.com, REJECT
 DOMAIN, redirect.shunchangzhixing.com, REJECT
 
+# 北京享点科技有限公司
 DOMAIN, api.touch-moblie.com, REJECT
 DOMAIN-SUFFIX, api.touch-moblie.com, REJECT
 
+# 北京小川科技有限公司
 DOMAIN, mercury-gateway.ixiaochuan.cn, REJECT
 DOMAIN, adapi.izuiyou.com, REJECT
 
+# 多盟
 DOMAIN-SUFFIX, domob.cn, REJECT
 
+# 旺脉科技
 DOMAIN-SUFFIX, adwangmai.com, REJECT
 
+# 亿典
 DOMAIN-SUFFIX, bxsnews.com, REJECT
 
+# 易量跃动
 DOMAIN-SUFFIX, ranfenghd.com, REJECT
 
+# 秒针
 DOMAIN-SUFFIX, miaozhen.com, REJECT
 
+# 贵士移动
 DOMAIN-SUFFIX, qchannel01.cn, REJECT
 
+# 米漫Mix-Mind
 DOMAIN-SUFFIX, ad.xelements.cn, REJECT
 
+# 萃弈TradeDesk
 DOMAIN-SUFFIX, adsrvr.cn, REJECT
 DOMAIN-SUFFIX, adsrvr.org, REJECT
 
+# 泛为Fancy
 DOMAIN-SUFFIX, fancydsp.com, REJECT
 
+# 星讯 - 星讯互动（北京）科技有限公司、轩辰文化传媒有限公司
 DOMAIN-SUFFIX, xcultur.com, REJECT
 
+# 倍业科技
 DOMAIN-SUFFIX, bayescom.com, REJECT
 
+# 北京创聚科技有限公司
 DOMAIN-SUFFIX, etoolads.cn, REJECT
 
+# 北京硬核聚视科技有限公司
 DOMAIN, ad.aggrxinc.com, REJECT
 
+# 芒拓网络 - Menta
 DOMAIN-SUFFIX, mentamob.com, REJECT
 DOMAIN-SUFFIX, advlion.com, REJECT
 
+# 上海领页
 DOMAIN-SUFFIX, shanghailingye.cn, REJECT
 
+# 神蓍科技 - AdSet
 DOMAIN-SUFFIX, shenshiads.com, REJECT
 DOMAIN-SUFFIX, adshenshi.com, REJECT
 DOMAIN-SUFFIX, qidianad.com, REJECT
 DOMAIN-SUFFIX, kuaichuanad.com, REJECT
 
+# 酷盈广告 - 广州数链通信息技术有限公司
 DOMAIN-SUFFIX, statisticslinks.com, REJECT
 
+# 作业帮
 DOMAIN, adx.zuoyebang.com, REJECT
 
+# 畅行未来
 DOMAIN-SUFFIX, cxwlad.com, REJECT
 
+# 华夏乐游 - BeetleMob / X-Mob
 DOMAIN-SUFFIX, ad.gameley.com, REJECT
 
+# 邑维广告
 DOMAIN-SUFFIX, yiweiads.com, REJECT
 
+# 趣小猫
 DOMAIN-SUFFIX, adx.52qumao.com, REJECT
 
+# 杭州极准网络科技有限公司
 DOMAIN-SUFFIX, hzjizhun.cn, REJECT
 DOMAIN-SUFFIX, hzjizhun.com, REJECT
 
+# 武汉元气智广科技有限公司 - 南瓜SDK
 DOMAIN-SUFFIX, sogaha.cn, REJECT
 
+# 统一移动基础服务平台 - UMS
 DOMAIN, zxid-m.mobileservice.cn, REJECT
 
+# 数字悦动 - AdGain
 DOMAIN, xadsmartget.adgain.cn, REJECT
 
+# TradPlus
 DOMAIN-SUFFIX, tradplusad.com, REJECT
 
+# Fancy
 DOMAIN-SUFFIX, fancyapi.com, REJECT
 
+# MedPro
 DOMAIN-SUFFIX, medproad.com, REJECT
 
+# AppLovin
 DOMAIN-SUFFIX, applovin.com, REJECT
 
+# Unity3D
 DOMAIN-SUFFIX, iads.unity3d.com, REJECT
 DOMAIN-SUFFIX, unityads.unity3d.com, REJECT
 DOMAIN-SUFFIX, unityads.unitychina.cn, REJECT
 
+# Tapjoy
 DOMAIN-SUFFIX, tapjoy.com, REJECT
 
+# Liftoff & Vungle
 DOMAIN-SUFFIX, vungle.com, REJECT
 
+# Moloco Ads
 DOMAIN-SUFFIX, adsmoloco.com, REJECT
 
+# Smadex Ads
 DOMAIN-SUFFIX, smadex.com, REJECT
 
+# Tapad
 DOMAIN-SUFFIX, tapad.com, REJECT
 
+# Appier
 DOMAIN-SUFFIX, adsappier.com, REJECT
 
+# InMobi
 DOMAIN-SUFFIX, inmobi.com, REJECT
 DOMAIN-SUFFIX, inmobicdn.net, REJECT
 
+# AppsFlyer
 DOMAIN-SUFFIX, appsflyersdk.com, REJECT
 
+# AppLovin
 DOMAIN-SUFFIX, applvn.com, REJECT
 
+# Moloco
 DOMAIN-SUFFIX, moloco.com, REJECT
 
+# RayJump
 DOMAIN-SUFFIX, rayjump.com, REJECT
 
+# RixEngine
 DOMAIN-SUFFIX, rixengine.com, REJECT
 
+# Amazon
 DOMAIN-SUFFIX, amazon-adsystem.com, REJECT
 
+# Skarb
 DOMAIN-SUFFIX, skarb.club, REJECT
 DOMAIN-SUFFIX, skarb.work, REJECT
 
+# Amplitude
 DOMAIN-SUFFIX, amplitude.com, REJECT
 
+# FIVE
 DOMAIN-SUFFIX, fivecdm.com, REJECT
 
+# DoubleVerify
 DOMAIN-SUFFIX, doubleverify.com, REJECT
 
+# ToBid
 DOMAIN-SUFFIX, tobidad.cn, REJECT
 DOMAIN-SUFFIX, tobidad.com, REJECT
 
+# Meta
 DOMAIN, ep7.facebook.com, REJECT
 
 [Rewrite]
+# 拼多多广告平台
 request if ${url} ~= /^https:\/\/video-dsp\.pddpic\.com\/market-dsp-video\//i then reject(404)
 request if ${url} ~= /^https:\/\/t-dsp\.pinduoduo\.com\/dspcb\/i\/mrk_/i then reject(404)
 request if ${url} ~= /^https:\/\/images\.pinduoduo\.com\/mrk\//i then reject(404)
